@@ -1,15 +1,19 @@
-import { StatusBadge, SurfaceCard } from "@craftelist/ui/primitives";
+import { headers } from "next/headers";
+import { TENANT_SLUG_HEADER } from "@/middleware";
+import { SlugEntryCard } from "@/features/storefront/SlugEntryCard";
+import { StorefrontHome } from "@/features/storefront/StorefrontHome";
 
-export default function FrontpageHomePage() {
-  return (
-    <main className="mx-auto max-w-4xl px-6 py-12">
-      <SurfaceCard elevated className="space-y-3 p-6">
-        <StatusBadge label="Storefront Publik" tone="warning" />
-        <h1 className="text-2xl font-bold">Craftelist Storefront & Tracking</h1>
-        <p className="text-sm text-[var(--text-muted)]">
-          Katalog publik Ruang A steril, pemesanan Pre-Order, dan pelacakan pesanan pelanggan.
-        </p>
-      </SurfaceCard>
-    </main>
-  );
+export default async function FrontpageHomePage() {
+  const h = await headers();
+  const subdomainSlug = h.get(TENANT_SLUG_HEADER);
+  const envDefault = process.env.NEXT_PUBLIC_DEFAULT_STOREFRONT_SLUG?.trim() || undefined;
+  const activeSlug = subdomainSlug || envDefault;
+
+  if (subdomainSlug) {
+    return <StorefrontHome slug={subdomainSlug} basePath="" />;
+  }
+  if (activeSlug) {
+    return <StorefrontHome slug={activeSlug} basePath={`/s/${activeSlug}`} />;
+  }
+  return <SlugEntryCard defaultSlug={envDefault} />;
 }

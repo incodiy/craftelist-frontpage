@@ -35,9 +35,14 @@ describe("craftelist-frontpage shell", () => {
     const store = useStorefrontCartStore.getState();
     store.addItem("brownies-citra", "outlet-a", {
       productId: "p-1",
+      variantId: "v-1",
+      variantName: "Reguler",
       name: "Brownies Reguler",
       quantity: 1,
       unitPrice: "55000",
+      modifierIds: [],
+      modifierNames: [],
+      modifierDelta: "0",
     });
     expect(useStorefrontCartStore.getState().items).toHaveLength(1);
 
