@@ -84,11 +84,21 @@ export interface PublicProduct {
   variants: PublicVariant[];
 }
 
+export interface PublicPromotion {
+  code: string;
+  promo_type: "PERCENT" | "FIXED_AMOUNT" | "BUNDLE";
+  discount_value: string;
+  min_order_amount: string;
+  remaining_quota?: number | null;
+  valid_until: string;
+}
+
 export interface PublicOrderCreated {
   order_no: string;
   tracking_token: string;
   status: string;
   subtotal_amount: string;
+  discount_amount: string;
   delivery_fee_amount: string;
   tax_amount: string;
   service_charge_amount: string;
@@ -169,6 +179,47 @@ export function fetchPublicStorefront(slug: string) {
   return publicFetch<PublicStorefront>(`/public/tenants/${encodeURIComponent(slug)}/storefront`);
 }
 
+export function fetchPublicPromotions(slug: string) {
+  return publicFetch<PublicPromotion[]>(`/public/tenants/${encodeURIComponent(slug)}/promotions`);
+}
+
+export function computeStorefrontCheckoutPreview(input: {
+  subtotal: number;
+  deliveryFee: number;
+  totalQty: number;
+  promo: PublicPromotion | null;
+  taxEnabled: boolean;
+  taxRatePct: number;
+  serviceChargePct: number;
+}) {
+  const sub = Math.max(0, input.subtotal);
+  let discount = 0;
+  if (input.promo && sub >= Math.max(0, Number(input.promo.min_order_amount || 0))) {
+    const val = Math.max(0, Number(input.promo.discount_value || 0));
+    if (input.promo.promo_type === "PERCENT") {
+      discount = (sub * Math.min(100, val)) / 100;
+    } else if (input.promo.promo_type === "FIXED_AMOUNT") {
+      discount = Math.min(sub, val);
+    } else if (input.promo.promo_type === "BUNDLE" && input.totalQty >= 2) {
+      discount = Math.min(sub, val);
+    }
+  }
+  const netSub = Math.max(0, sub - discount);
+  const serviceCharge = (netSub * Math.max(0, input.serviceChargePct)) / 100;
+  const tax = input.taxEnabled
+    ? ((netSub + serviceCharge) * Math.max(0, input.taxRatePct)) / 100
+    : 0;
+  const delivery = Math.max(0, input.deliveryFee);
+  return {
+    subtotal: sub,
+    discount,
+    serviceCharge,
+    tax,
+    deliveryFee: delivery,
+    total: netSub + serviceCharge + tax + delivery,
+  };
+}
+
 export function fetchPublicProducts(
   slug: string,
   opts?: { outletId?: string; pickupDate?: string; page?: number; perPage?: number },
@@ -196,6 +247,7 @@ export function createPublicOrder(
     notes?: string;
     customer_name: string;
     customer_phone: string;
+    promo_code?: string;
     items: Array<{ product_variant_id: string; qty: string; modifier_ids: string[]; notes?: string }>;
   },
   idemKey: string,

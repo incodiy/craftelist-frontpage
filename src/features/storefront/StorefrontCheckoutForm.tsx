@@ -11,9 +11,12 @@ import {
   SurfaceCard,
 } from "@craftelist/ui/primitives";
 import {
+  computeStorefrontCheckoutPreview,
   createPublicOrder,
+  fetchPublicPromotions,
   fetchPublicStorefront,
   makeIdemKey,
+  type PublicPromotion,
   type PublicStorefront,
 } from "@/lib/storefront-api";
 import { useStorefrontCartStore } from "@/stores/cart-store";
@@ -27,6 +30,8 @@ export function StorefrontCheckoutForm({ slug, basePath }: StorefrontCheckoutFor
   const router = useRouter();
   const { items, outletId, updateQty, removeItem, clear } = useStorefrontCartStore();
   const [storefront, setStorefront] = useState<PublicStorefront | null>(null);
+  const [promos, setPromos] = useState<PublicPromotion[]>([]);
+  const [promoCode, setPromoCode] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [submitErr, setSubmitErr] = useState<string | null>(null);
@@ -48,8 +53,12 @@ export function StorefrontCheckoutForm({ slug, basePath }: StorefrontCheckoutFor
   useEffect(() => {
     void (async () => {
       try {
-        const res = await fetchPublicStorefront(slug);
+        const [res, promoRes] = await Promise.all([
+          fetchPublicStorefront(slug),
+          fetchPublicPromotions(slug).catch(() => ({ data: [] as PublicPromotion[] })),
+        ]);
         setStorefront(res.data);
+        setPromos(promoRes.data ?? []);
         const targetOutlet = outletId || res.data.outlets[0]?.outlet_id;
         const firstZone = res.data.delivery_zones.find((z) => z.outlet_id === targetOutlet);
         if (firstZone) setZoneId(firstZone.id);
@@ -78,6 +87,24 @@ export function StorefrontCheckoutForm({ slug, basePath }: StorefrontCheckoutFor
     fulfillment === "DELIVERY"
       ? Number(zones.find((z) => z.id === zoneId)?.flat_fee ?? 0)
       : 0;
+  const totalQty = useMemo(() => items.reduce((sum, i) => sum + i.quantity, 0), [items]);
+  const matchedPromo = useMemo(
+    () => promos.find((p) => p.code.toUpperCase() === promoCode.trim().toUpperCase()) ?? null,
+    [promos, promoCode],
+  );
+  const preview = useMemo(
+    () =>
+      computeStorefrontCheckoutPreview({
+        subtotal,
+        deliveryFee,
+        totalQty,
+        promo: matchedPromo,
+        taxEnabled: Boolean(storefront?.tax_enabled),
+        taxRatePct: Number(storefront?.tax_rate_pct ?? 0),
+        serviceChargePct: Number(storefront?.service_charge_pct ?? 0),
+      }),
+    [subtotal, deliveryFee, totalQty, matchedPromo, storefront],
+  );
 
   if (loading) return <SkeletonBlock className="mx-auto my-8 h-64 max-w-2xl" />;
   if (error) return <ErrorState message={error} onRetry={() => window.location.reload()} />;
@@ -116,6 +143,7 @@ export function StorefrontCheckoutForm({ slug, basePath }: StorefrontCheckoutFor
           notes: notes.trim() || undefined,
           customer_name: customerName.trim(),
           customer_phone: customerPhone.trim(),
+          promo_code: promoCode.trim() || undefined,
           items: items.map((i) => ({
             product_variant_id: i.variantId,
             qty: String(i.quantity),
@@ -158,16 +186,40 @@ export function StorefrontCheckoutForm({ slug, basePath }: StorefrontCheckoutFor
             </div>
           </div>
         ))}
-        <div className="flex justify-between text-sm">
-          <span>Estimasi Subtotal</span>
-          <MoneyText value={subtotal.toFixed(4)} className="font-semibold tabular-nums" />
-        </div>
-        {deliveryFee > 0 ? (
-          <div className="flex justify-between text-sm">
-            <span>Ongkir Zona</span>
-            <MoneyText value={deliveryFee.toFixed(4)} className="tabular-nums" />
+        <div className="space-y-1 border-t border-[var(--border-subtle)] pt-2 text-sm">
+          <div className="flex justify-between">
+            <span>Estimasi Subtotal</span>
+            <MoneyText value={preview.subtotal.toFixed(4)} className="font-mono font-semibold tabular-nums" />
           </div>
-        ) : null}
+          {preview.discount > 0 ? (
+            <div className="flex justify-between text-emerald-700">
+              <span>Diskon Voucher ({matchedPromo?.code})</span>
+              <span className="font-mono tabular-nums">-Rp {Math.round(preview.discount).toLocaleString("id-ID")}</span>
+            </div>
+          ) : null}
+          {preview.serviceCharge > 0 ? (
+            <div className="flex justify-between">
+              <span>Service Charge ({storefront?.service_charge_pct}%)</span>
+              <MoneyText value={preview.serviceCharge.toFixed(4)} className="font-mono tabular-nums" />
+            </div>
+          ) : null}
+          {preview.tax > 0 ? (
+            <div className="flex justify-between">
+              <span>Pajak PB1/PPN ({storefront?.tax_rate_pct}%)</span>
+              <MoneyText value={preview.tax.toFixed(4)} className="font-mono tabular-nums" />
+            </div>
+          ) : null}
+          {preview.deliveryFee > 0 ? (
+            <div className="flex justify-between">
+              <span>Ongkir Zona</span>
+              <MoneyText value={preview.deliveryFee.toFixed(4)} className="font-mono tabular-nums" />
+            </div>
+          ) : null}
+          <div className="flex justify-between border-t border-[var(--border-subtle)] pt-2 text-base font-bold">
+            <span>Estimasi Total Tagihan</span>
+            <MoneyText value={preview.total.toFixed(4)} className="font-mono tabular-nums" />
+          </div>
+        </div>
       </SurfaceCard>
 
       <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
@@ -208,6 +260,28 @@ export function StorefrontCheckoutForm({ slug, basePath }: StorefrontCheckoutFor
           <input required placeholder="Nama lengkap" value={customerName} onChange={(e) => setCustomerName(e.target.value)} className="min-h-11 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--canvas)] px-3" />
           <input required placeholder="Nomor WhatsApp / HP" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} className="min-h-11 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--canvas)] px-3" />
           <input placeholder="Catatan pesanan (opsional)" value={notes} onChange={(e) => setNotes(e.target.value)} className="min-h-11 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--canvas)] px-3" />
+          <div className="space-y-1.5">
+            <input
+              placeholder="Kode Voucher / Promo (opsional)"
+              value={promoCode}
+              onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
+              className="min-h-11 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--canvas)] px-3 font-mono uppercase"
+            />
+            {promos.length > 0 ? (
+              <div className="flex flex-wrap gap-1.5">
+                {promos.map((p) => (
+                  <button
+                    key={p.code}
+                    type="button"
+                    onClick={() => setPromoCode(p.code)}
+                    className="rounded-full border border-[var(--border-subtle)] px-2.5 py-1 font-mono text-xs hover:border-[var(--accent)]"
+                  >
+                    {p.code} ({p.promo_type === "PERCENT" ? `${Number(p.discount_value)}%` : `Rp ${Number(p.discount_value).toLocaleString("id-ID")}`})
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
         </SurfaceCard>
 
         <ActionButton type="submit" disabled={submitting} className="min-h-12 w-full">

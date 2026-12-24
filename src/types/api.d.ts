@@ -1130,6 +1130,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/purchases/payables": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Daftar hutang supplier TEMPO / PARTIAL beserta status jatuh tempo (Wave 1.5 PRD-F-31) */
+        get: operations["listSupplierPayables"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/purchases/{purchase_id}/payments": {
         parameters: {
             query?: never;
@@ -1137,9 +1154,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Riwayat cicilan / pembayaran hutang supplier per PO (Wave 1.5 PRD-F-31) */
+        get: operations["listSupplierPayments"];
         put?: never;
-        /** Pelunasan hutang supplier / pembelian TEMPO (PRD-F-31) */
+        /** Pelunasan / cicilan hutang supplier TEMPO idempoten (PRD-F-31) */
         post: operations["recordSupplierPayment"];
         delete?: never;
         options?: never;
@@ -1205,10 +1223,45 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Daftar sesi stock opname beserta baris selisih lot (Wave 1.5 PRD-F-17) */
+        get: operations["listStockOpnames"];
         put?: never;
         /** Membuat sesi stock opname berkala (Wave 1.5 PRD-F-17) */
         post: operations["createStockOpname"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventory/opnames/{opname_id}/post": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Memposting penyesuaian stock opname (DRAFT -> POSTED, 0g == Rp 0, write-off susut) */
+        post: operations["postStockOpname"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventory/waste-analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Analitik waste & spoilage single-source berdasarkan alasan waste (Wave 1.5 PRD-F-17) */
+        get: operations["getWasteAnalytics"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1222,10 +1275,45 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Daftar mutasi transfer lot FEFO antar-outlet (Wave 1.5 PRD-F-20) */
+        get: operations["listStockTransfers"];
         put?: never;
         /** Membuat mutasi transfer lot FEFO antar-outlet (Wave 1.5 PRD-F-20) */
         post: operations["createStockTransfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventory/transfers/{transfer_id}/ship": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mengirim lot dari outlet asal (DRAFT -> IN_TRANSIT) */
+        post: operations["shipStockTransfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventory/transfers/{transfer_id}/receive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Menerima lot di lokasi simpan outlet tujuan (IN_TRANSIT -> RECEIVED) */
+        post: operations["receiveStockTransfer"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1583,7 +1671,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Ringkasan eksekutif Owner lintas outlet (Wave 1.5 PRD-F-21) */
+        /** Ringkasan eksekutif Owner lintas outlet (Wave 1.5 PRD-F-21, eksklusif ROLE_OWNER) */
         get: operations["getOwnerCockpit"];
         put?: never;
         post?: never;
@@ -1603,12 +1691,30 @@ export interface paths {
         /** Daftar aset CapEx & estimasi ROI Payback (Wave 1.5 PRD-F-18) */
         get: operations["listCapexAssets"];
         put?: never;
-        /** Mencatat aset CapEx baru */
+        /** Mencatat aset CapEx baru + entri kas CAPEX_OUT terpisah dari P&L opex */
         post: operations["createCapexAsset"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/finance/capex/{capex_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Soft-delete aset CapEx */
+        delete: operations["deleteCapexAsset"];
+        options?: never;
+        head?: never;
+        /** Memperbarui metadata aset CapEx */
+        patch: operations["updateCapexAsset"];
         trace?: never;
     };
     "/promotions": {
@@ -1621,8 +1727,43 @@ export interface paths {
         /** Daftar promo, voucher, dan paket bundling (Wave 1.5 PRD-F-22) */
         get: operations["listPromotions"];
         put?: never;
-        /** Membuat promo/voucher baru */
+        /** Membuat promo/voucher/bundling baru */
         post: operations["createPromotion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/promotions/{promotion_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Soft-delete promo/voucher */
+        delete: operations["deletePromotion"];
+        options?: never;
+        head?: never;
+        /** Memperbarui status, kuota, atau masa berlaku promo */
+        patch: operations["updatePromotion"];
+        trace?: never;
+    };
+    "/public/tenants/{slug}/promotions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Daftar promo/voucher publik aktif milik tenant (Public DTO Projection steril) */
+        get: operations["listPublicPromotions"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1898,16 +2039,21 @@ export interface components {
                 user_id: string;
             };
         };
+        UserTenantMembershipDto: {
+            /** Format: uuid */
+            tenant_id: string;
+            tenant_slug: string;
+            business_name: string;
+            /** @enum {string} */
+            role: "OWNER" | "ADMIN_OUTLET" | "CASHIER" | "KITCHEN_WAREHOUSE";
+        };
         UserProfileDto: {
             /** Format: uuid */
-            id: string;
+            user_id: string;
             /** Format: email */
-            email?: string;
-            phone?: string;
-            full_name: string;
-            /** @enum {string} */
-            platform_role: "SUPERADMIN" | "USER";
-            memberships: components["schemas"]["TenantMemberDto"][];
+            email: string;
+            is_superadmin: boolean;
+            memberships: components["schemas"]["UserTenantMembershipDto"][];
         };
         AuthMeEnvelope: {
             /** @constant */
@@ -2762,9 +2908,66 @@ export interface components {
             payment_method_id: string;
             amount: components["schemas"]["DecimalString"];
             /** Format: date-time */
+            paid_at?: string;
+            /** Format: uuid */
+            proof_asset_id?: string | null;
+            notes?: string | null;
+        };
+        SupplierPayableDto: {
+            /** Format: uuid */
+            purchase_order_id: string;
+            po_number: string;
+            /** Format: uuid */
+            outlet_id: string;
+            /** Format: uuid */
+            supplier_id: string;
+            supplier_name: string;
+            /** Format: date */
+            purchase_date: string;
+            /** Format: date */
+            due_date?: string | null;
+            /** @enum {string} */
+            payment_status: "LUNAS" | "PARTIAL" | "TEMPO";
+            total_amount: components["schemas"]["DecimalString"];
+            paid_amount: components["schemas"]["DecimalString"];
+            balance_due: components["schemas"]["DecimalString"];
+            is_overdue: boolean;
+        };
+        SupplierPayableListEnvelope: {
+            /** @constant */
+            success: true;
+            message: string;
+            data: components["schemas"]["SupplierPayableDto"][];
+            meta: components["schemas"]["PaginatedMeta"];
+        };
+        SupplierPaymentDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            purchase_order_id: string;
+            /** Format: uuid */
+            payment_method_id: string;
+            amount: components["schemas"]["DecimalString"];
+            /** Format: date-time */
             paid_at: string;
             /** Format: uuid */
-            proof_asset_id?: string;
+            proof_asset_id?: string | null;
+            idempotency_key: string;
+            /** @enum {string} */
+            resulting_payment_status: "LUNAS" | "PARTIAL" | "TEMPO";
+            remaining_balance: components["schemas"]["DecimalString"];
+        };
+        SupplierPaymentEnvelope: {
+            /** @constant */
+            success: true;
+            message: string;
+            data: components["schemas"]["SupplierPaymentDto"];
+        };
+        SupplierPaymentListEnvelope: {
+            /** @constant */
+            success: true;
+            message: string;
+            data: components["schemas"]["SupplierPaymentDto"][];
         };
         InventoryLotDto: {
             /** Format: uuid */
@@ -2809,23 +3012,86 @@ export interface components {
             message: string;
             data: components["schemas"]["LotWriteOffDto"];
         };
+        CreateOpnameLineInput: {
+            /** Format: uuid */
+            inventory_lot_id: string;
+            counted_qty: components["schemas"]["DecimalString"];
+            /** Format: uuid */
+            waste_reason_id?: string | null;
+        };
         CreateOpnameRequest: {
             /** Format: uuid */
             outlet_id: string;
             /** Format: uuid */
             warehouse_id: string;
+            lines: components["schemas"]["CreateOpnameLineInput"][];
+        };
+        StockOpnameLineDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            inventory_lot_id: string;
+            lot_code: string;
+            item_name: string;
+            system_qty: components["schemas"]["DecimalString"];
+            counted_qty: components["schemas"]["DecimalString"];
+            variance_qty: components["schemas"]["DecimalString"];
+            /** Format: uuid */
+            waste_reason_id?: string | null;
+        };
+        StockOpnameDto: {
+            /** Format: uuid */
+            id: string;
+            opname_code: string;
+            /** Format: uuid */
+            outlet_id: string;
+            /** Format: uuid */
+            warehouse_id: string;
+            /** @enum {string} */
+            status: "DRAFT" | "COUNTING" | "POSTED" | "CANCELLED";
+            /** Format: date-time */
+            posted_at?: string | null;
+            /** Format: date-time */
+            created_at: string;
+            lines: components["schemas"]["StockOpnameLineDto"][];
         };
         StockOpnameEnvelope: {
             /** @constant */
             success: true;
             message: string;
-            data: {
-                /** Format: uuid */
-                id: string;
-                opname_code: string;
-                /** @enum {string} */
-                status: "DRAFT" | "COUNTING" | "POSTED" | "CANCELLED";
-            };
+            data: components["schemas"]["StockOpnameDto"];
+        };
+        StockOpnameListEnvelope: {
+            /** @constant */
+            success: true;
+            message: string;
+            data: components["schemas"]["StockOpnameDto"][];
+            meta: components["schemas"]["PaginatedMeta"];
+        };
+        WasteReasonBreakdownDto: {
+            /** Format: uuid */
+            waste_reason_id?: string | null;
+            reason_name: string;
+            total_value: components["schemas"]["DecimalString"];
+            incident_count: number;
+        };
+        WasteAnalyticsDto: {
+            /** Format: date */
+            date_from: string;
+            /** Format: date */
+            date_to: string;
+            /** Format: uuid */
+            outlet_id?: string | null;
+            lot_write_off_value: components["schemas"]["DecimalString"];
+            batch_failure_value: components["schemas"]["DecimalString"];
+            total_waste_value: components["schemas"]["DecimalString"];
+            by_reason: components["schemas"]["WasteReasonBreakdownDto"][];
+        };
+        WasteAnalyticsEnvelope: {
+            /** @constant */
+            success: true;
+            message: string;
+            data: components["schemas"]["WasteAnalyticsDto"];
         };
         CreateTransferRequest: {
             /** Format: uuid */
@@ -2838,17 +3104,62 @@ export interface components {
                 qty_sent: components["schemas"]["DecimalString"];
             }[];
         };
+        ReceiveTransferItemInput: {
+            /** Format: uuid */
+            transfer_item_id: string;
+            qty_received: components["schemas"]["DecimalString"];
+            /** Format: uuid */
+            waste_reason_id?: string | null;
+        };
+        ReceiveTransferRequest: {
+            /** Format: uuid */
+            dest_storage_location_id: string;
+            items?: components["schemas"]["ReceiveTransferItemInput"][] | null;
+        };
+        StockTransferItemDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            source_lot_id: string;
+            /** Format: uuid */
+            dest_lot_id?: string | null;
+            lot_code: string;
+            item_name: string;
+            /** Format: date */
+            expiry_date?: string | null;
+            qty_sent: components["schemas"]["DecimalString"];
+            qty_received?: components["schemas"]["DecimalString"];
+        };
+        StockTransferDto: {
+            /** Format: uuid */
+            id: string;
+            transfer_code: string;
+            /** Format: uuid */
+            from_outlet_id: string;
+            /** Format: uuid */
+            to_outlet_id: string;
+            /** @enum {string} */
+            status: "DRAFT" | "IN_TRANSIT" | "RECEIVED" | "CANCELLED";
+            /** Format: date-time */
+            shipped_at?: string | null;
+            /** Format: date-time */
+            received_at?: string | null;
+            /** Format: date-time */
+            created_at: string;
+            items: components["schemas"]["StockTransferItemDto"][];
+        };
         StockTransferEnvelope: {
             /** @constant */
             success: true;
             message: string;
-            data: {
-                /** Format: uuid */
-                id: string;
-                transfer_code: string;
-                /** @enum {string} */
-                status: "DRAFT" | "IN_TRANSIT" | "RECEIVED" | "CANCELLED";
-            };
+            data: components["schemas"]["StockTransferDto"];
+        };
+        StockTransferListEnvelope: {
+            /** @constant */
+            success: true;
+            message: string;
+            data: components["schemas"]["StockTransferDto"][];
+            meta: components["schemas"]["PaginatedMeta"];
         };
         CreateProductionBatchRequest: {
             /** Format: uuid */
@@ -2983,6 +3294,7 @@ export interface components {
             outlet_id: string;
             /** Format: uuid */
             cashier_user_id: string;
+            device_id?: string | null;
             /** Format: date-time */
             opened_at: string;
             opening_cash: components["schemas"]["DecimalString"];
@@ -3064,6 +3376,7 @@ export interface components {
             id: string;
             quota_reserved: number;
             quota_confirmed: number;
+            quota_available: number;
         };
         PoQuotaEnvelope: {
             /** @constant */
@@ -3078,11 +3391,36 @@ export interface components {
             data: components["schemas"]["PoQuotaDto"][];
             meta: components["schemas"]["PaginatedMeta"];
         };
+        OrderItemModifierDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            product_modifier_id: string;
+            modifier_name: string;
+            price_delta: components["schemas"]["DecimalString"];
+            /** Format: date-time */
+            stock_deducted_at?: string | null;
+        };
+        OrderItemDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            product_variant_id: string;
+            sku_snapshot: string;
+            name_snapshot: string;
+            qty: components["schemas"]["DecimalString"];
+            po_quota_weight_snapshot: number;
+            unit_price_snapshot: components["schemas"]["DecimalString"];
+            line_total: components["schemas"]["DecimalString"];
+            notes?: string | null;
+            modifiers: components["schemas"]["OrderItemModifierDto"][];
+        };
         OrderItemInput: {
             /** Format: uuid */
             product_variant_id: string;
             qty: components["schemas"]["DecimalString"];
             modifier_ids?: string[];
+            notes?: string;
         };
         CreateOrderRequest: {
             /** Format: uuid */
@@ -3093,6 +3431,8 @@ export interface components {
             cashier_shift_id?: string;
             /** Format: uuid */
             customer_id?: string;
+            /** Format: uuid */
+            delivery_zone_id?: string;
             /** @enum {string} */
             channel: "WEB_POS" | "DESKTOP_POS" | "MOBILE_POS" | "STOREFRONT_WEB" | "CUSTOMER_APP";
             /** @enum {string} */
@@ -3101,6 +3441,9 @@ export interface components {
             fulfillment_type: "PICKUP" | "DELIVERY";
             /** Format: date */
             pickup_date?: string;
+            delivery_address?: string;
+            notes?: string;
+            promo_code?: string;
             items: components["schemas"]["OrderItemInput"][];
         };
         OrderDto: {
@@ -3109,23 +3452,43 @@ export interface components {
             order_no: string;
             /** Format: uuid */
             outlet_id: string;
+            /** Format: uuid */
+            cashier_shift_id?: string | null;
             /** @enum {string} */
             channel: "WEB_POS" | "DESKTOP_POS" | "MOBILE_POS" | "STOREFRONT_WEB" | "CUSTOMER_APP";
             /** @enum {string} */
             order_type: "WALK_IN" | "PRE_ORDER";
             /** @enum {string} */
+            fulfillment_type: "PICKUP" | "DELIVERY";
+            /** @enum {string} */
             status: "PENDING_PAYMENT" | "AWAITING_VERIFICATION" | "CONFIRMED" | "IN_PRODUCTION" | "READY" | "COMPLETED" | "EXPIRED" | "VOIDED" | "REFUNDED";
             /** Format: date */
-            pickup_date?: string;
+            pickup_date?: string | null;
+            /** Format: date-time */
+            reservation_expires_at?: string | null;
+            subtotal_amount: components["schemas"]["DecimalString"];
+            discount_amount: components["schemas"]["DecimalString"];
+            tax_amount: components["schemas"]["DecimalString"];
+            service_charge_amount: components["schemas"]["DecimalString"];
+            delivery_fee_amount: components["schemas"]["DecimalString"];
             total_amount: components["schemas"]["DecimalString"];
             paid_amount: components["schemas"]["DecimalString"];
+            balance_due: components["schemas"]["DecimalString"];
             deposit_liability_amount: components["schemas"]["DecimalString"];
             total_direct_cogs_snapshot: components["schemas"]["DecimalString"];
-            /** @enum {string} */
-            void_reason_kind?: "INPUT_ERROR_UNHANDLED" | "DAMAGED_FOOD_RETURN" | "CUSTOMER_CANCEL_PO";
+            customer_name?: string | null;
+            customer_phone?: string | null;
+            delivery_address?: string | null;
+            /** @enum {string|null} */
+            void_reason_kind?: "INPUT_ERROR_UNHANDLED" | "DAMAGED_FOOD_RETURN" | "CUSTOMER_CANCEL_PO" | null;
             offline_stock_conflict: boolean;
+            notes?: string | null;
             /** Format: date-time */
-            completed_at?: string;
+            completed_at?: string | null;
+            /** Format: date-time */
+            created_at: string;
+            items?: components["schemas"]["OrderItemDto"][];
+            payments?: components["schemas"]["OrderPaymentDto"][];
         };
         OrderEnvelope: {
             /** @constant */
@@ -3218,6 +3581,12 @@ export interface components {
             success: true;
             message: string;
             data: {
+                /** Format: date */
+                date_from: string;
+                /** Format: date */
+                date_to: string;
+                /** Format: uuid */
+                outlet_id?: string | null;
                 gross_revenue_completed: components["schemas"]["DecimalString"];
                 refund_contra_revenue: components["schemas"]["DecimalString"];
                 net_revenue: components["schemas"]["DecimalString"];
@@ -3227,17 +3596,56 @@ export interface components {
                 waste_spoilage_expense: components["schemas"]["DecimalString"];
                 dp_forfeit_other_income: components["schemas"]["DecimalString"];
                 net_business_profit: components["schemas"]["DecimalString"];
+                personal_cash_out: components["schemas"]["DecimalString"];
+                po_deposit_liability_balance: components["schemas"]["DecimalString"];
             };
+        };
+        OutletCockpitSummaryDto: {
+            /** Format: uuid */
+            outlet_id: string;
+            outlet_code: string;
+            outlet_name: string;
+            is_open: boolean;
+            today_revenue: components["schemas"]["DecimalString"];
+            today_orders_count: number;
+            po_receivables: components["schemas"]["DecimalString"];
+            active_shifts_count: number;
+        };
+        TopSkuProfitDto: {
+            /** Format: uuid */
+            product_variant_id: string;
+            sku_code: string;
+            variant_name: string;
+            qty_sold: components["schemas"]["DecimalString"];
+            gross_revenue: components["schemas"]["DecimalString"];
+            direct_cogs: components["schemas"]["DecimalString"];
+            gross_profit: components["schemas"]["DecimalString"];
         };
         OwnerCockpitEnvelope: {
             /** @constant */
             success: true;
             message: string;
             data: {
+                /** Format: date */
+                as_of_date: string;
                 today_revenue: components["schemas"]["DecimalString"];
+                today_cash_in: components["schemas"]["DecimalString"];
                 po_receivables: components["schemas"]["DecimalString"];
+                po_deposit_liability: components["schemas"]["DecimalString"];
+                business_cash_out_month: components["schemas"]["DecimalString"];
                 personal_cash_out: components["schemas"]["DecimalString"];
+                supplier_payables_due: components["schemas"]["DecimalString"];
                 active_alerts_count: number;
+                outlets: components["schemas"]["OutletCockpitSummaryDto"][];
+                top_skus: components["schemas"]["TopSkuProfitDto"][];
+                urgent_alerts: {
+                    category: string;
+                    severity: string;
+                    title: string;
+                    message: string;
+                    /** Format: uuid */
+                    entity_id: string;
+                }[];
             };
         };
         CapexRequest: {
@@ -3248,10 +3656,27 @@ export interface components {
             purchase_date: string;
             acquisition_cost: components["schemas"]["DecimalString"];
             target_payback_months?: number;
+            notes?: string;
+            record_cash_out?: boolean;
+        };
+        UpdateCapexRequest: {
+            /** Format: uuid */
+            outlet_id?: string;
+            name?: string;
+            /** Format: date */
+            purchase_date?: string;
+            acquisition_cost?: components["schemas"]["DecimalString"];
+            target_payback_months?: number;
+            notes?: string;
         };
         CapexDto: components["schemas"]["CapexRequest"] & {
             /** Format: uuid */
             id: string;
+            accumulated_net_profit: components["schemas"]["DecimalString"];
+            remaining_to_payback: components["schemas"]["DecimalString"];
+            payback_progress_pct: components["schemas"]["DecimalString"];
+            estimated_months_to_payback?: components["schemas"]["DecimalString"];
+            is_paid_back: boolean;
         };
         CapexEnvelope: {
             /** @constant */
@@ -3277,6 +3702,17 @@ export interface components {
             valid_from: string;
             /** Format: date-time */
             valid_until: string;
+            is_active?: boolean;
+        };
+        UpdatePromotionRequest: {
+            is_active?: boolean;
+            quota_total?: number;
+            discount_value?: components["schemas"]["DecimalString"];
+            min_order_amount?: components["schemas"]["DecimalString"];
+            /** Format: date-time */
+            valid_from?: string;
+            /** Format: date-time */
+            valid_until?: string;
         };
         PromotionDto: components["schemas"]["PromotionRequest"] & {
             /** Format: uuid */
@@ -3296,6 +3732,22 @@ export interface components {
             message: string;
             data: components["schemas"]["PromotionDto"][];
             meta: components["schemas"]["PaginatedMeta"];
+        };
+        PublicPromotionDto: {
+            code: string;
+            /** @enum {string} */
+            promo_type: "PERCENT" | "FIXED_AMOUNT" | "BUNDLE";
+            discount_value: components["schemas"]["DecimalString"];
+            min_order_amount: components["schemas"]["DecimalString"];
+            remaining_quota?: number | null;
+            /** Format: date-time */
+            valid_until: string;
+        };
+        PublicPromotionListEnvelope: {
+            /** @constant */
+            success: true;
+            message: string;
+            data: components["schemas"]["PublicPromotionDto"][];
         };
         PublicModifierDto: {
             /** Format: uuid */
@@ -3383,6 +3835,7 @@ export interface components {
             notes?: string;
             customer_name: string;
             customer_phone: string;
+            promo_code?: string;
             items: components["schemas"]["OrderItemInput"][];
         };
         GuestPaymentProofUploadUrlRequest: {
@@ -3399,6 +3852,11 @@ export interface components {
                 order_no: string;
                 tracking_token: string;
                 status: string;
+                subtotal_amount: components["schemas"]["DecimalString"];
+                discount_amount: components["schemas"]["DecimalString"];
+                delivery_fee_amount?: components["schemas"]["DecimalString"];
+                tax_amount?: components["schemas"]["DecimalString"];
+                service_charge_amount?: components["schemas"]["DecimalString"];
                 total_amount: components["schemas"]["DecimalString"];
                 /** Format: date-time */
                 reservation_expires_at?: string;
@@ -5815,6 +6273,53 @@ export interface operations {
             };
         };
     };
+    listSupplierPayables: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["PageParam"];
+                per_page?: components["parameters"]["PerPageParam"];
+                outlet_id?: string;
+                include_settled?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierPayableListEnvelope"];
+                };
+            };
+        };
+    };
+    listSupplierPayments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                purchase_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierPaymentListEnvelope"];
+                };
+            };
+        };
+    };
     recordSupplierPayment: {
         parameters: {
             query?: never;
@@ -5838,7 +6343,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PurchaseOrderEnvelope"];
+                    "application/json": components["schemas"]["SupplierPaymentEnvelope"];
                 };
             };
         };
@@ -5916,6 +6421,30 @@ export interface operations {
             };
         };
     };
+    listStockOpnames: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["PageParam"];
+                per_page?: components["parameters"]["PerPageParam"];
+                outlet_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockOpnameListEnvelope"];
+                };
+            };
+        };
+    };
     createStockOpname: {
         parameters: {
             query?: never;
@@ -5936,6 +6465,79 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StockOpnameEnvelope"];
+                };
+            };
+        };
+    };
+    postStockOpname: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["IdempotencyKeyHeader"];
+            };
+            path: {
+                opname_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockOpnameEnvelope"];
+                };
+            };
+            409: components["responses"]["ConflictError"];
+        };
+    };
+    getWasteAnalytics: {
+        parameters: {
+            query: {
+                date_from: string;
+                date_to: string;
+                outlet_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WasteAnalyticsEnvelope"];
+                };
+            };
+        };
+    };
+    listStockTransfers: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["PageParam"];
+                per_page?: components["parameters"]["PerPageParam"];
+                outlet_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockTransferListEnvelope"];
                 };
             };
         };
@@ -5962,6 +6564,60 @@ export interface operations {
                     "application/json": components["schemas"]["StockTransferEnvelope"];
                 };
             };
+        };
+    };
+    shipStockTransfer: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["IdempotencyKeyHeader"];
+            };
+            path: {
+                transfer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockTransferEnvelope"];
+                };
+            };
+            409: components["responses"]["ConflictError"];
+        };
+    };
+    receiveStockTransfer: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["IdempotencyKeyHeader"];
+            };
+            path: {
+                transfer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceiveTransferRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockTransferEnvelope"];
+                };
+            };
+            409: components["responses"]["ConflictError"];
         };
     };
     getProductionMaterialShortages: {
@@ -6262,6 +6918,9 @@ export interface operations {
             query?: {
                 page?: components["parameters"]["PageParam"];
                 per_page?: components["parameters"]["PerPageParam"];
+                outlet_id?: string;
+                date_from?: string;
+                date_to?: string;
             };
             header?: never;
             path?: never;
@@ -6309,8 +6968,10 @@ export interface operations {
             query?: {
                 page?: components["parameters"]["PageParam"];
                 per_page?: components["parameters"]["PerPageParam"];
+                outlet_id?: string;
                 status?: string;
                 order_type?: "WALK_IN" | "PRE_ORDER";
+                pickup_date?: string;
             };
             header?: never;
             path?: never;
@@ -6496,6 +7157,11 @@ export interface operations {
                 page?: components["parameters"]["PageParam"];
                 per_page?: components["parameters"]["PerPageParam"];
                 allocation?: "BISNIS" | "PRIBADI";
+                direction?: "IN" | "OUT";
+                entry_kind?: "OPERATIONAL_EXPENSE" | "OWNER_DRAW" | "PO_DEPOSIT_LIABILITY" | "ORDER_REVENUE" | "DP_FORFEIT_OTHER_INCOME" | "SUPPLIER_PAYMENT" | "REFUND_OUT" | "CAPITAL_INJECTION" | "CAPEX_OUT";
+                outlet_id?: string;
+                date_from?: string;
+                date_to?: string;
             };
             header?: never;
             path?: never;
@@ -6566,7 +7232,9 @@ export interface operations {
     };
     getOwnerCockpit: {
         parameters: {
-            query?: never;
+            query?: {
+                outlet_id?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -6589,6 +7257,7 @@ export interface operations {
             query?: {
                 page?: components["parameters"]["PageParam"];
                 per_page?: components["parameters"]["PerPageParam"];
+                outlet_id?: string;
             };
             header?: never;
             path?: never;
@@ -6631,11 +7300,52 @@ export interface operations {
             };
         };
     };
+    deleteCapexAsset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                capex_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["AckOk"];
+        };
+    };
+    updateCapexAsset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                capex_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCapexRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CapexEnvelope"];
+                };
+            };
+        };
+    };
     listPromotions: {
         parameters: {
             query?: {
                 page?: components["parameters"]["PageParam"];
                 per_page?: components["parameters"]["PerPageParam"];
+                is_active?: boolean;
             };
             header?: never;
             path?: never;
@@ -6674,6 +7384,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PromotionEnvelope"];
+                };
+            };
+        };
+    };
+    deletePromotion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                promotion_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["AckOk"];
+        };
+    };
+    updatePromotion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                promotion_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePromotionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromotionEnvelope"];
+                };
+            };
+        };
+    };
+    listPublicPromotions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicPromotionListEnvelope"];
                 };
             };
         };
