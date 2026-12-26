@@ -107,6 +107,24 @@ export function GuestOrderTrackingView({
 
       <SurfaceCard className="space-y-3 p-4 text-sm">
         <h1 className="text-xl font-bold">Pesanan #{order.order_no}</h1>
+        {order.queue_label ? (
+          <div className="rounded-xl border border-[var(--primary)]/40 bg-[var(--primary)]/10 p-3 text-center">
+            <div className="text-[11px] font-semibold uppercase text-[var(--text-muted)]">Nomor Antrian</div>
+            <div className="font-mono text-3xl font-extrabold text-[var(--primary)] tabular-nums">
+              #{order.queue_label}
+            </div>
+            {order.estimated_ready_at ? (
+              <div className="mt-0.5 text-xs text-[var(--text-muted)]">
+                Estimasi siap ±{" "}
+                {new Date(order.estimated_ready_at).toLocaleTimeString("id-ID", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}{" "}
+                WIB
+              </div>
+            ) : null}
+          </div>
+        ) : null}
         <p className="text-xs text-[var(--text-muted)]">
           {order.order_type} · {order.fulfillment_type}
           {order.pickup_date ? ` · Ambil ${order.pickup_date}` : ""}

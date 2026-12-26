@@ -69,6 +69,7 @@ export interface PublicVariant {
   sku_code: string;
   selling_price: string;
   po_quota_weight: number;
+  prep_time_minutes?: number;
   available: boolean;
 }
 
@@ -106,6 +107,26 @@ export interface PublicOrderCreated {
   total_amount: string;
   pickup_date?: string | null;
   reservation_expires_at?: string | null;
+  queue_label?: string | null;
+  estimated_ready_at?: string | null;
+}
+
+export interface PublicQueueBoard {
+  outlet_id: string;
+  outlet_name: string;
+  queue_date: string;
+  preparing: Array<{
+    queue_label: string;
+    order_type: string;
+    status: string;
+    estimated_ready_at?: string | null;
+  }>;
+  ready: Array<{
+    queue_label: string;
+    order_type: string;
+    status: string;
+    estimated_ready_at?: string | null;
+  }>;
 }
 
 export interface PublicOrderStatus {
@@ -120,6 +141,8 @@ export interface PublicOrderStatus {
   delivery_fee_amount: string;
   pickup_date?: string | null;
   reservation_expires_at?: string | null;
+  queue_label?: string | null;
+  estimated_ready_at?: string | null;
   created_at: string;
   items: Array<{
     name_snapshot: string;
@@ -264,6 +287,11 @@ export function trackPublicOrder(slug: string, orderNo: string, token: string) {
   return publicFetch<PublicOrderStatus>(
     `/public/tenants/${encodeURIComponent(slug)}/orders/${encodeURIComponent(orderNo)}?token=${encodeURIComponent(token)}`,
   );
+}
+
+export function fetchPublicQueueBoard(slug: string, outletId?: string) {
+  const qs = outletId ? `?outlet_id=${encodeURIComponent(outletId)}` : "";
+  return publicFetch<PublicQueueBoard>(`/public/tenants/${encodeURIComponent(slug)}/queue${qs}`);
 }
 
 export function requestGuestProofUploadUrl(

@@ -159,7 +159,15 @@ export function StorefrontHome({ slug, basePath }: StorefrontHomeProps) {
               {activeOutlet ? `${activeOutlet.outlet_name} · ${activeOutlet.city}` : "Pilih cabang"}
             </p>
           </div>
-          <StatusBadge label="Ruang A Steril" tone="success" />
+          <div className="flex items-center gap-2">
+            <Link
+              href={`${basePath}/kiosk`}
+              className="inline-flex min-h-8 items-center rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold hover:border-[var(--primary)]"
+            >
+              Mode Kiosk
+            </Link>
+            <StatusBadge label="Ruang A Steril" tone="success" />
+          </div>
         </div>
 
         <PublicProductGrid products={products} onSelect={setSelectedProduct} />
