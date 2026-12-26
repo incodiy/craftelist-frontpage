@@ -56,6 +56,7 @@ export interface PublicModifier {
 export interface PublicModifierGroup {
   id: string;
   name: string;
+  selection_mode: "SINGLE" | "MULTI";
   is_required: boolean;
   min_select: number;
   max_select: number;
