@@ -55,7 +55,7 @@ export function StorefrontCheckoutForm({ slug, basePath }: StorefrontCheckoutFor
       try {
         const [res, promoRes] = await Promise.all([
           fetchPublicStorefront(slug),
-          fetchPublicPromotions(slug).catch(() => ({ data: [] as PublicPromotion[] })),
+          fetchPublicPromotions(slug, outletId).catch(() => ({ data: [] as PublicPromotion[] })),
         ]);
         setStorefront(res.data);
         setPromos(promoRes.data ?? []);

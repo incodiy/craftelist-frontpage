@@ -203,8 +203,9 @@ export function fetchPublicStorefront(slug: string) {
   return publicFetch<PublicStorefront>(`/public/tenants/${encodeURIComponent(slug)}/storefront`);
 }
 
-export function fetchPublicPromotions(slug: string) {
-  return publicFetch<PublicPromotion[]>(`/public/tenants/${encodeURIComponent(slug)}/promotions`);
+export function fetchPublicPromotions(slug: string, outletId?: string | null) {
+  const qs = outletId ? `?outlet_id=${encodeURIComponent(outletId)}` : "";
+  return publicFetch<PublicPromotion[]>(`/public/tenants/${encodeURIComponent(slug)}/promotions${qs}`);
 }
 
 export function computeStorefrontCheckoutPreview(input: {
