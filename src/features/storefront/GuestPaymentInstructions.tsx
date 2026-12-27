@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { CraftReservationCountdown } from "@craftelist/ui";
+import { CraftFileUploadZone, CraftMediaProvider } from "@craftelist/ui/media";
 import { ActionButton, MoneyText, SurfaceCard } from "@craftelist/ui/primitives";
 import {
   requestGuestProofUploadUrl,
@@ -30,13 +31,52 @@ export function GuestPaymentInstructions({
   const availableMethods = manualMethods.length > 0 ? manualMethods : paymentMethods;
   const [selectedPmId, setSelectedPmId] = useState(availableMethods[0]?.id ?? "");
   const [amount, setAmount] = useState(order.balance_due || order.total_amount);
-  const [file, setFile] = useState<File | null>(null);
+  const [uploadedAssetId, setUploadedAssetId] = useState<string | null>(null);
+  const [uploadedName, setUploadedName] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
   const selectedPm = availableMethods.find((p) => p.id === selectedPmId);
   const canPay = !["COMPLETED", "VOIDED", "REFUNDED", "EXPIRED"].includes(order.status);
+
+  const cavadiaConfig = useMemo(
+    () => ({
+      locale: "id",
+      maxFileSizeMB: 5,
+      allowedMimeTypes: ["image/jpeg", "image/png", "image/webp", "application/pdf"],
+      autoConvertToWebP: false,
+      customLocales: {
+        id: {
+          dropzoneTitle: "Seret bukti bayar ke sini atau klik untuk memilih",
+          dropzoneSubtitle: "Format JPG, PNG, WebP, atau PDF.",
+          browseFiles: "Pilih Bukti Bayar",
+          uploading: "Mengunggah bukti bayar...",
+          uploadSuccess: "Bukti bayar siap dikirim.",
+          uploadFailed: "Gagal mengunggah bukti bayar. Coba lagi.",
+        },
+      },
+      customUpload: async (file: File) => {
+        const upRes = await requestGuestProofUploadUrl(slug, order.order_no, {
+          tracking_token: token,
+          mime_type: file.type || "image/jpeg",
+          size_bytes: file.size,
+        });
+        await uploadFileToPresignedUrl(upRes.data.upload_url, file);
+        return {
+          success: true,
+          item: {
+            id: upRes.data.asset_id,
+            url: upRes.data.object_key || upRes.data.asset_id,
+            title: file.name,
+            mimeType: file.type,
+            sizeBytes: file.size,
+          },
+        };
+      },
+    }),
+    [slug, order.order_no, token],
+  );
 
   const handleCopy = (text: string, label: string) => {
     void navigator.clipboard?.writeText(text);
@@ -45,7 +85,7 @@ export function GuestPaymentInstructions({
   };
 
   const handleUploadAndSubmit = async () => {
-    if (!selectedPmId || !file) {
+    if (!selectedPmId || !uploadedAssetId) {
       setErr("Pilih metode pembayaran dan unggah bukti transfer terlebih dahulu.");
       return;
     }
@@ -53,22 +93,18 @@ export function GuestPaymentInstructions({
     setErr(null);
     setMsg(null);
     try {
-      const upRes = await requestGuestProofUploadUrl(slug, order.order_no, {
-        tracking_token: token,
-        mime_type: file.type || "image/jpeg",
-        size_bytes: file.size,
-      });
-      await uploadFileToPresignedUrl(upRes.data.upload_url, file);
       const submitRes = await submitGuestPaymentProof(slug, order.order_no, {
         tracking_token: token,
         payment_method_id: selectedPmId,
         amount,
-        proof_asset_id: upRes.data.asset_id,
+        proof_asset_id: uploadedAssetId,
       });
       setMsg("Bukti pembayaran terkirim dan menunggu verifikasi toko.");
+      setUploadedAssetId(null);
+      setUploadedName(null);
       onSubmitted(submitRes.data);
     } catch (e) {
-      setErr(e instanceof Error ? e.message : "Gagal mengunggah bukti pembayaran.");
+      setErr(e instanceof Error ? e.message : "Gagal mengirim bukti pembayaran.");
     } finally {
       setBusy(false);
     }
@@ -146,17 +182,25 @@ export function GuestPaymentInstructions({
 
       <div className="space-y-2">
         <p className="text-xs font-semibold text-[var(--text-muted)]">
-          Unggah Bukti Bayar (JPG/PNG/WEBP/PDF, maks. 5 MB)
+          Unggah Bukti Bayar
         </p>
-        {/* allow-native-file-input: guest presigned S3 PUT using tracking_token without authenticated Cavadia session */}
-        <input
-          type="file"
-          accept="image/jpeg,image/png,image/webp,application/pdf"
-          onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-          className="block min-h-11 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--canvas)] p-2 text-xs"
-        />
-        {file ? (
-          <p className="text-xs text-[var(--text-muted)]">File terpilih: {file.name}</p>
+        <CraftMediaProvider config={cavadiaConfig}>
+          <CraftFileUploadZone
+            multiple={false}
+            maxFileSizeMB={5}
+            allowedMimeTypes={["image/jpeg", "image/png", "image/webp", "application/pdf"]}
+            onSuccess={(item) => {
+              setErr(null);
+              setUploadedAssetId(item.id);
+              setUploadedName(item.title ?? "Bukti pembayaran");
+            }}
+            onError={(message) => setErr(message)}
+          />
+        </CraftMediaProvider>
+        {uploadedName ? (
+          <p className="text-xs font-medium text-emerald-600">
+            Siap dikirim: {uploadedName}
+          </p>
         ) : null}
       </div>
 
@@ -165,11 +209,11 @@ export function GuestPaymentInstructions({
 
       <ActionButton
         type="button"
-        disabled={busy || !file}
+        disabled={busy || !uploadedAssetId}
         onClick={() => void handleUploadAndSubmit()}
         className="min-h-12 w-full"
       >
-        {busy ? "Mengunggah..." : "Kirim Bukti Pembayaran"}
+        {busy ? "Mengirim..." : "Kirim Bukti Pembayaran"}
       </ActionButton>
     </SurfaceCard>
   );
