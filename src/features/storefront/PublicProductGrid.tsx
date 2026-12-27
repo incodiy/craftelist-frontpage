@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { ActionButton, EmptyState, MoneyText, SafeRichHtml, StatusBadge, SurfaceCard } from "@craftelist/ui/primitives";
 import type { PublicProduct } from "@/lib/storefront-api";
 
@@ -35,6 +36,8 @@ function getMinActivePrice(variants: PublicProduct["variants"]): string {
 }
 
 export function PublicProductGrid({ products, onSelect }: PublicProductGridProps) {
+  const [slideIdx, setSlideIdx] = useState<Record<string, number>>({});
+
   if (products.length === 0) {
     return (
       <EmptyState
@@ -48,15 +51,41 @@ export function PublicProductGrid({ products, onSelect }: PublicProductGridProps
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {products.map((p) => {
         const minPrice = getMinActivePrice(p.variants);
+        const gallery =
+          p.gallery_images && p.gallery_images.length > 0
+            ? p.gallery_images
+            : p.image_public_url
+              ? [p.image_public_url]
+              : [];
+        const activeIdx = gallery.length > 0 ? (slideIdx[p.id] ?? 0) % gallery.length : 0;
+        const activeSrc = gallery[activeIdx] ?? null;
+
         return (
           <SurfaceCard key={p.id} elevated className="flex flex-col overflow-hidden">
-            {p.image_public_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={p.image_public_url}
-                alt={p.name}
-                className="h-44 w-full object-cover"
-              />
+            {activeSrc ? (
+              <div className="relative h-44 w-full overflow-hidden">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={activeSrc}
+                  alt={p.name}
+                  className="h-full w-full object-cover"
+                />
+                {gallery.length > 1 ? (
+                  <div className="absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/50 px-2 py-1 backdrop-blur-sm">
+                    {gallery.map((gUrl, idx) => (
+                      <button
+                        key={`${gUrl}-${idx}`}
+                        type="button"
+                        aria-label={`Lihat foto ${idx + 1} dari ${gallery.length}`}
+                        onClick={() => setSlideIdx((prev) => ({ ...prev, [p.id]: idx }))}
+                        className={`h-2 rounded-full transition ${
+                          idx === activeIdx ? "w-4 bg-white" : "w-2 bg-white/55 hover:bg-white/80"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                ) : null}
+              </div>
             ) : (
               <div className="flex h-44 w-full items-center justify-center bg-[var(--canvas)] text-sm font-semibold text-[var(--text-muted)]">
                 {p.name}

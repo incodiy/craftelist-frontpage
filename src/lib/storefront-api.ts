@@ -79,6 +79,7 @@ export interface PublicProduct {
   slug: string;
   description?: string | null;
   image_public_url?: string | null;
+  gallery_images?: string[];
   is_preorder_enabled: boolean;
   is_ready_stock_enabled: boolean;
   remaining_po_quota?: number | null;

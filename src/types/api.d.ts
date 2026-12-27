@@ -2432,6 +2432,145 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/media": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Daftar galeri media publik tenant (terisolasi dari private_assets) */
+        get: operations["listPublicMedia"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/media/check-duplicate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cek duplikasi aset media publik berdasarkan hash SHA-256 */
+        get: operations["checkDuplicateMedia"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/media/{asset_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Soft-delete aset media ke Kotak Sampah (409 bila masih dipakai) */
+        delete: operations["deletePublicMedia"];
+        options?: never;
+        head?: never;
+        /** Perbarui metadata aset media publik (anti-silent-reset) */
+        patch: operations["updatePublicMedia"];
+        trace?: never;
+    };
+    "/media/{asset_id}/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Audit penggunaan aktual aset media di tenant/produk/bahan/QRIS */
+        get: operations["getPublicMediaUsage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/products/{product_id}/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Daftar galeri multi-foto produk (terurut primary lalu sort_order) */
+        get: operations["listProductImages"];
+        /** Simpan urutan & foto utama galeri produk (sync products.image_asset_id) */
+        put: operations["replaceProductImages"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/media/{asset_id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Riwayat versi aset media publik */
+        get: operations["listMediaVersions"];
+        put?: never;
+        /** Tambah versi baru aset media publik (snapshot v1 otomatis bila kosong) */
+        post: operations["createMediaVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/media/{asset_id}/versions/{version_id}/rollback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pulihkan aset media publik ke versi historis tertentu */
+        post: operations["rollbackMediaVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/media/{asset_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pulihkan aset media dari Kotak Sampah */
+        post: operations["restorePublicMedia"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/media/upload-url": {
         parameters: {
             query?: never;
@@ -5525,6 +5664,138 @@ export interface components {
             ext: string;
             mime_type: string;
             size_bytes?: number;
+            sha256_hex?: string;
+            title?: string;
+            category?: string;
+        };
+        PublicMediaAssetDto: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            media_kind: "PRODUCT_IMAGE" | "TENANT_LOGO" | "STATIC_QRIS";
+            public_url: string;
+            mime_type?: string | null;
+            size_bytes?: number | null;
+            sha256_hex?: string | null;
+            title?: string | null;
+            alt_text?: string | null;
+            category?: string | null;
+            usage_count: number;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at: string;
+            /** Format: date-time */
+            deleted_at?: string | null;
+        };
+        UpdateMediaRequest: {
+            title?: string;
+            alt_text?: string;
+            category?: string;
+            clear_category?: boolean;
+        };
+        AssetUsageDto: {
+            entity_type: string;
+            /** Format: uuid */
+            entity_id: string;
+            entity_title: string;
+            entity_url: string;
+            reference_field: string;
+        };
+        PublicMediaEnvelope: {
+            /** @constant */
+            success: true;
+            message: string;
+            data: components["schemas"]["PublicMediaAssetDto"];
+        };
+        PublicMediaListEnvelope: {
+            /** @constant */
+            success: true;
+            message: string;
+            data: components["schemas"]["PublicMediaAssetDto"][];
+            meta: components["schemas"]["PaginatedMeta"];
+        };
+        DuplicateCheckEnvelope: {
+            /** @constant */
+            success: true;
+            message: string;
+            data: {
+                duplicate: boolean;
+                matches: components["schemas"]["PublicMediaAssetDto"][];
+            };
+        };
+        AssetUsageListEnvelope: {
+            /** @constant */
+            success: true;
+            message: string;
+            data: components["schemas"]["AssetUsageDto"][];
+        };
+        ProductImageDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            product_id: string;
+            /** Format: uuid */
+            media_asset_id: string;
+            public_url: string;
+            title?: string | null;
+            sort_order: number;
+            is_primary: boolean;
+            /** Format: date-time */
+            created_at: string;
+        };
+        ReplaceProductImagesRequest: {
+            items: {
+                /** Format: uuid */
+                media_asset_id: string;
+                sort_order?: number;
+                is_primary?: boolean;
+            }[];
+        };
+        ProductImageListEnvelope: {
+            /** @constant */
+            success: true;
+            message: string;
+            data: components["schemas"]["ProductImageDto"][];
+        };
+        MediaVersionDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            media_asset_id: string;
+            version_no: number;
+            object_key: string;
+            public_url: string;
+            mime_type?: string | null;
+            size_bytes?: number | null;
+            sha256_hex?: string | null;
+            changelog?: string | null;
+            /** Format: uuid */
+            created_by_user_id?: string | null;
+            /** Format: date-time */
+            created_at: string;
+        };
+        CreateMediaVersionRequest: {
+            /** Format: uuid */
+            source_asset_id?: string;
+            object_key?: string;
+            public_url?: string;
+            mime_type?: string;
+            size_bytes?: number;
+            sha256_hex?: string;
+            changelog?: string;
+        };
+        MediaVersionEnvelope: {
+            /** @constant */
+            success: true;
+            message: string;
+            data: components["schemas"]["MediaVersionDto"];
+        };
+        MediaVersionListEnvelope: {
+            /** @constant */
+            success: true;
+            message: string;
+            data: components["schemas"]["MediaVersionDto"][];
         };
         PrivateAssetUploadRequest: {
             /** @enum {string} */
@@ -10612,6 +10883,265 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrderListEnvelope"];
+                };
+            };
+        };
+    };
+    listPublicMedia: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["PageParam"];
+                per_page?: components["parameters"]["PerPageParam"];
+                media_kind?: "PRODUCT_IMAGE" | "TENANT_LOGO" | "STATIC_QRIS";
+                category?: string;
+                search?: string;
+                trashed?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicMediaListEnvelope"];
+                };
+            };
+        };
+    };
+    checkDuplicateMedia: {
+        parameters: {
+            query: {
+                sha256: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DuplicateCheckEnvelope"];
+                };
+            };
+        };
+    };
+    deletePublicMedia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["AckOk"];
+            /** @description Aset masih digunakan oleh entitas aktif */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updatePublicMedia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMediaRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicMediaEnvelope"];
+                };
+            };
+        };
+    };
+    getPublicMediaUsage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetUsageListEnvelope"];
+                };
+            };
+        };
+    };
+    listProductImages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductImageListEnvelope"];
+                };
+            };
+        };
+    };
+    replaceProductImages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplaceProductImagesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductImageListEnvelope"];
+                };
+            };
+        };
+    };
+    listMediaVersions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaVersionListEnvelope"];
+                };
+            };
+        };
+    };
+    createMediaVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateMediaVersionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaVersionEnvelope"];
+                };
+            };
+        };
+    };
+    rollbackMediaVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: string;
+                version_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaVersionEnvelope"];
+                };
+            };
+        };
+    };
+    restorePublicMedia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicMediaEnvelope"];
                 };
             };
         };
