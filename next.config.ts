@@ -2,9 +2,27 @@ import type { NextConfig } from "next";
 
 const PREBUILT_INCODIY_DIST = /[\\/]packages[\\/][^\\/]+[\\/]dist[\\/]/;
 
+function buildRemotePatterns(): NonNullable<NextConfig["images"]>["remotePatterns"] {
+  const raw = process.env.NEXT_PUBLIC_MEDIA_REMOTE_HOSTS ?? "localhost,minio";
+  const hosts = raw
+    .split(",")
+    .map((h) => h.trim())
+    .filter(Boolean);
+  const patterns: NonNullable<NextConfig["images"]>["remotePatterns"] = [];
+  for (const hostname of hosts) {
+    patterns.push({ protocol: "https", hostname });
+    patterns.push({ protocol: "http", hostname });
+  }
+  return patterns;
+}
+
 const nextConfig: NextConfig = {
   output: "standalone",
   transpilePackages: ["@craftelist/ui"],
+  images: {
+    unoptimized: process.env.NEXT_PUBLIC_IMAGES_UNOPTIMIZED === "true",
+    remotePatterns: buildRemotePatterns(),
+  },
   webpack: (config) => {
     const patchRules = (rules: unknown[]) => {
       for (const rule of rules) {

@@ -1,7 +1,12 @@
 import { headers } from "next/headers";
 import { TENANT_SLUG_HEADER } from "@/middleware";
-import { SlugEntryCard } from "@/features/storefront/SlugEntryCard";
-import { StorefrontHome } from "@/features/storefront/StorefrontHome";
+import { DiscoveryPortal } from "@/features/discovery/DiscoveryPortal";
+import { StorefrontExperience } from "@/features/storefront/StorefrontExperience";
+import {
+  fetchDirectoryServer,
+  fetchProductsServer,
+  fetchStorefrontServer,
+} from "@/lib/storefront-server";
 
 export default async function FrontpageHomePage() {
   const h = await headers();
@@ -9,11 +14,20 @@ export default async function FrontpageHomePage() {
   const envDefault = process.env.NEXT_PUBLIC_DEFAULT_STOREFRONT_SLUG?.trim() || undefined;
   const activeSlug = subdomainSlug || envDefault;
 
-  if (subdomainSlug) {
-    return <StorefrontHome slug={subdomainSlug} basePath="" />;
-  }
   if (activeSlug) {
-    return <StorefrontHome slug={activeSlug} basePath={`/s/${activeSlug}`} />;
+    const sf = await fetchStorefrontServer(activeSlug);
+    const defaultOutlet = sf?.outlets.find((o) => o.is_open)?.outlet_id ?? sf?.outlets[0]?.outlet_id;
+    const products = sf ? await fetchProductsServer(activeSlug, defaultOutlet) : [];
+    return (
+      <StorefrontExperience
+        slug={activeSlug}
+        basePath={subdomainSlug ? "" : `/s/${activeSlug}`}
+        initialStorefront={sf}
+        initialProducts={products}
+      />
+    );
   }
-  return <SlugEntryCard defaultSlug={envDefault} />;
+
+  const directory = await fetchDirectoryServer();
+  return <DiscoveryPortal initialOutlets={directory} />;
 }

@@ -1,4 +1,5 @@
 import { readApiBaseUrl } from "./env";
+import { computeCheckoutPreviewExact, parseScale4 } from "./money";
 
 export interface PublicOutlet {
   outlet_id: string;
@@ -8,7 +9,12 @@ export interface PublicOutlet {
   city: string;
   district?: string | null;
   address?: string | null;
+  latitude?: string | null;
+  longitude?: string | null;
   is_open: boolean;
+  availability_status?: "OPEN" | "PO_ONLY" | "CLOSED";
+  operating_hours_json?: Record<string, unknown> | null;
+  whatsapp_number?: string | null;
   daily_po_quota: number;
   po_cutoff_time?: string | null;
   po_reservation_ttl_minutes: number;
@@ -42,6 +48,13 @@ export interface PublicStorefront {
   tax_rate_pct: string;
   service_charge_pct: string;
   logo_public_url?: string | null;
+  hero_banner_public_url?: string | null;
+  tagline?: string | null;
+  story_html?: string | null;
+  brand_primary_color?: string | null;
+  display_font_key?: string | null;
+  whatsapp_number?: string | null;
+  instagram_handle?: string | null;
   outlets: PublicOutlet[];
   payment_methods: PublicPaymentMethod[];
   delivery_zones: PublicDeliveryZone[];
@@ -70,11 +83,14 @@ export interface PublicVariant {
   selling_price: string;
   po_quota_weight: number;
   prep_time_minutes?: number;
+  po_lead_time_hours?: number;
   available: boolean;
 }
 
 export interface PublicProduct {
   id: string;
+  category_id?: string | null;
+  category_name?: string | null;
   name: string;
   slug: string;
   description?: string | null;
@@ -82,6 +98,7 @@ export interface PublicProduct {
   gallery_images?: string[];
   is_preorder_enabled: boolean;
   is_ready_stock_enabled: boolean;
+  is_best_seller?: boolean;
   remaining_po_quota?: number | null;
   modifier_groups: PublicModifierGroup[];
   variants: PublicVariant[];
@@ -94,6 +111,34 @@ export interface PublicPromotion {
   min_order_amount: string;
   remaining_quota?: number | null;
   valid_until: string;
+}
+
+export interface PoSlotDay {
+  date: string;
+  quota_limit: number;
+  quota_remaining: number;
+  status: "AVAILABLE" | "FULL" | "CUTOFF_PASSED";
+}
+
+export interface DirectoryOutlet {
+  id: string;
+  tenant_id: string;
+  tenant_slug: string;
+  tenant_name: string;
+  outlet_name: string;
+  city: string;
+  district?: string | null;
+  latitude?: string | null;
+  longitude?: string | null;
+  is_open: boolean;
+  operating_hours_json?: Record<string, unknown> | null;
+  qr_token: string;
+  distance_km?: string | null;
+  tagline?: string | null;
+  brand_primary_color?: string | null;
+  logo_public_url?: string | null;
+  banner_public_url?: string | null;
+  published_products_count: number;
 }
 
 export interface PublicOrderCreated {
@@ -169,10 +214,17 @@ export interface GuestProofUploadUrl {
   expires_in_seconds: number;
 }
 
-interface Envelope<T> {
+export interface PaginationMeta {
+  current_page: number;
+  per_page: number;
+  total: number;
+}
+
+export interface Envelope<T> {
   success: boolean;
   message: string;
   data: T;
+  meta?: PaginationMeta;
 }
 
 async function publicFetch<T>(path: string, init?: RequestInit): Promise<Envelope<T>> {
@@ -209,50 +261,49 @@ export function fetchPublicPromotions(slug: string, outletId?: string | null) {
   return publicFetch<PublicPromotion[]>(`/public/tenants/${encodeURIComponent(slug)}/promotions${qs}`);
 }
 
-export function computeStorefrontCheckoutPreview(input: {
-  subtotal: number;
-  deliveryFee: number;
-  totalQty: number;
-  promo: PublicPromotion | null;
-  taxEnabled: boolean;
-  taxRatePct: number;
-  serviceChargePct: number;
+export function fetchPublicPoSlots(slug: string, outletId: string, days = 14) {
+  const qs = new URLSearchParams({ outlet_id: outletId, days: String(days) });
+  return publicFetch<PoSlotDay[]>(`/public/tenants/${encodeURIComponent(slug)}/po-slots?${qs.toString()}`);
+}
+
+export function fetchPublicDirectoryOutlets(opts?: {
+  search?: string;
+  city?: string;
+  lat?: string;
+  lng?: string;
+  page?: number;
+  perPage?: number;
 }) {
-  const sub = Math.max(0, input.subtotal);
-  let discount = 0;
-  if (input.promo && sub >= Math.max(0, Number(input.promo.min_order_amount || 0))) {
-    const val = Math.max(0, Number(input.promo.discount_value || 0));
-    if (input.promo.promo_type === "PERCENT") {
-      discount = (sub * Math.min(100, val)) / 100;
-    } else if (input.promo.promo_type === "FIXED_AMOUNT") {
-      discount = Math.min(sub, val);
-    } else if (input.promo.promo_type === "BUNDLE" && input.totalQty >= 2) {
-      discount = Math.min(sub, val);
-    }
-  }
-  const netSub = Math.max(0, sub - discount);
-  const serviceCharge = (netSub * Math.max(0, input.serviceChargePct)) / 100;
-  const tax = input.taxEnabled
-    ? ((netSub + serviceCharge) * Math.max(0, input.taxRatePct)) / 100
-    : 0;
-  const delivery = Math.max(0, input.deliveryFee);
-  return {
-    subtotal: sub,
-    discount,
-    serviceCharge,
-    tax,
-    deliveryFee: delivery,
-    total: netSub + serviceCharge + tax + delivery,
-  };
+  const qs = new URLSearchParams();
+  if (opts?.search?.trim()) qs.set("search", opts.search.trim());
+  if (opts?.city?.trim()) qs.set("city", opts.city.trim());
+  if (opts?.lat) qs.set("lat", opts.lat);
+  if (opts?.lng) qs.set("lng", opts.lng);
+  qs.set("page", String(opts?.page ?? 1));
+  qs.set("per_page", String(opts?.perPage ?? 24));
+  return publicFetch<DirectoryOutlet[]>(`/public/directory/outlets?${qs.toString()}`);
 }
 
 export function fetchPublicProducts(
   slug: string,
-  opts?: { outletId?: string; pickupDate?: string; page?: number; perPage?: number },
+  opts?: {
+    outletId?: string;
+    pickupDate?: string;
+    categoryId?: string;
+    fulfillment?: "READY" | "PO" | "";
+    search?: string;
+    sort?: string;
+    page?: number;
+    perPage?: number;
+  },
 ) {
   const qs = new URLSearchParams();
   if (opts?.outletId) qs.set("outlet_id", opts.outletId);
   if (opts?.pickupDate) qs.set("pickup_date", opts.pickupDate);
+  if (opts?.categoryId) qs.set("category_id", opts.categoryId);
+  if (opts?.fulfillment) qs.set("fulfillment", opts.fulfillment);
+  if (opts?.search?.trim()) qs.set("search", opts.search.trim());
+  if (opts?.sort) qs.set("sort", opts.sort);
   if (opts?.page) qs.set("page", String(opts.page));
   if (opts?.perPage) qs.set("per_page", String(opts.perPage));
   const suffix = qs.toString() ? `?${qs.toString()}` : "";
@@ -274,6 +325,7 @@ export function createPublicOrder(
     customer_name: string;
     customer_phone: string;
     promo_code?: string;
+    privacy_consent_accepted: boolean;
     items: Array<{ product_variant_id: string; qty: string; modifier_ids: string[]; notes?: string }>;
   },
   idemKey: string,
@@ -332,4 +384,33 @@ export async function uploadFileToPresignedUrl(uploadUrl: string, file: File): P
   if (!res.ok) {
     throw new Error(`Unggah file gagal (HTTP ${res.status})`);
   }
+}
+
+export function computeStorefrontCheckoutPreview(input: {
+  subtotal: number;
+  deliveryFee: number;
+  totalQty: number;
+  promo: PublicPromotion | null;
+  taxEnabled: boolean;
+  taxRatePct: number;
+  serviceChargePct: number;
+}) {
+  const exact = computeCheckoutPreviewExact({
+    subtotal: parseScale4(String(input.subtotal)),
+    deliveryFee: parseScale4(String(input.deliveryFee)),
+    totalQty: input.totalQty,
+    promo: input.promo,
+    taxEnabled: input.taxEnabled,
+    taxRatePct: String(input.taxRatePct),
+    serviceChargePct: String(input.serviceChargePct),
+  });
+  const toNum = (v: bigint) => Number(v) / 10_000;
+  return {
+    subtotal: toNum(exact.subtotal),
+    discount: toNum(exact.discount),
+    serviceCharge: toNum(exact.serviceCharge),
+    tax: toNum(exact.tax),
+    deliveryFee: toNum(exact.deliveryFee),
+    total: toNum(exact.total),
+  };
 }

@@ -117,6 +117,7 @@ export function KioskView({ slug }: { slug: string }) {
           fulfillment_type: "PICKUP",
           customer_name: customerName.trim(),
           customer_phone: customerPhone.trim(),
+          privacy_consent_accepted: true,
           items: lines.map((l) => ({
             product_variant_id: l.variantId,
             qty: String(l.quantity),

@@ -8,21 +8,73 @@
 @source "../../../../../packages/cavaloc/dist";
 @source "../../../../../packages/cavains/dist";
 
+:root {
+  --font-sans: var(--font-plus-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, monospace;
+  --store-canvas: #f7f3ea;
+  --store-surface: #fffdf8;
+  --store-surface-soft: #f0e9dc;
+  --store-ink: #2d241f;
+  --store-ink-muted: #66584f;
+  --store-border: #e5dcd0;
+  --store-brand: #a95335;
+  --store-brand-fg: #fffdf8;
+  --store-display-font: var(--font-fraunces), Georgia, serif;
+}
+
+[data-theme="dark"] {
+  --store-canvas: #181310;
+  --store-surface: #231c17;
+  --store-surface-soft: #2e251f;
+  --store-ink: #f7f1e8;
+  --store-ink-muted: #c2b2a4;
+  --store-border: #3d3128;
+}
+
 @theme inline {
-  --color-background: var(--canvas);
-  --color-foreground: var(--text);
-  --color-card: var(--surface);
-  --color-card-foreground: var(--text);
-  --color-popover: var(--surface);
-  --color-popover-foreground: var(--text);
-  --color-primary-foreground: var(--primary-fg);
-  --color-accent-foreground: var(--on-accent);
-  --color-muted: var(--surface-elevated);
-  --color-muted-foreground: var(--text-muted);
-  --color-secondary: var(--surface-elevated);
-  --color-secondary-foreground: var(--text);
+  --color-background: var(--store-canvas);
+  --color-foreground: var(--store-ink);
+  --color-card: var(--store-surface);
+  --color-card-foreground: var(--store-ink);
+  --color-popover: var(--store-surface);
+  --color-popover-foreground: var(--store-ink);
+  --color-primary: var(--store-brand);
+  --color-primary-foreground: var(--store-brand-fg);
+  --color-accent-foreground: var(--store-brand-fg);
+  --color-muted: var(--store-surface-soft);
+  --color-muted-foreground: var(--store-ink-muted);
+  --color-secondary: var(--store-surface-soft);
+  --color-secondary-foreground: var(--store-ink);
   --color-destructive: var(--danger);
-  --color-destructive-foreground: #FFFFFF;
-  --color-input: var(--border);
-  --color-ring: var(--primary);
+  --color-destructive-foreground: #ffffff;
+  --color-input: var(--store-border);
+  --color-ring: var(--store-brand);
+  --font-sans: var(--font-plus-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, monospace;
+}
+
+.font-display-store {
+  font-family: var(--store-display-font);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
 }
