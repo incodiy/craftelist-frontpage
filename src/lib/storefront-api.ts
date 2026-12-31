@@ -104,11 +104,25 @@ export interface PublicProduct {
   variants: PublicVariant[];
 }
 
+export interface PublicPromotionBundleItem {
+  product_variant_id: string;
+  sku_code: string;
+  product_name: string;
+  variant_name: string;
+  required_qty: string;
+}
+
 export interface PublicPromotion {
+  title?: string | null;
+  description?: string | null;
   code: string;
   promo_type: "PERCENT" | "FIXED_AMOUNT" | "BUNDLE";
   discount_value: string;
   min_order_amount: string;
+  max_discount_amount?: string | null;
+  channel_scope?: "ALL" | "POS" | "STOREFRONT";
+  bundle_min_qty?: number;
+  bundle_items?: PublicPromotionBundleItem[];
   remaining_quota?: number | null;
   valid_until: string;
 }

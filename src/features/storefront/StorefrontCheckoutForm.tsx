@@ -9,7 +9,6 @@ import {
   EmptyState,
   ErrorState,
   MapPin,
-  ShieldCheck,
   SkeletonBlock,
   STOREFRONT_THEME_COOKIE_NAME,
   ThemeToggle,
@@ -35,7 +34,12 @@ import {
 import { StorefrontThemeProvider } from "@/providers/StorefrontThemeProvider";
 import { useStorefrontCartStore } from "@/stores/cart-store";
 import { useRecentOrdersStore } from "@/stores/recent-orders-store";
+import { CheckoutRecipientSection } from "./checkout/CheckoutRecipientSection";
 import { CheckoutSummarySidebar } from "./checkout/CheckoutSummarySidebar";
+import {
+  evaluateCheckoutPromoFeedback,
+  validateCheckoutSubmission,
+} from "./checkout/checkoutUtils";
 
 interface StorefrontCheckoutFormProps {
   slug: string;
@@ -53,6 +57,7 @@ export function StorefrontCheckoutForm({ slug, basePath }: StorefrontCheckoutFor
 
   const [storefront, setStorefront] = useState<PublicStorefront | null>(null);
   const [promos, setPromos] = useState<PublicPromotion[]>([]);
+  const [promoLoadError, setPromoLoadError] = useState<string | null>(null);
   const [poSlots, setPoSlots] = useState<PoSlotDay[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -88,7 +93,12 @@ export function StorefrontCheckoutForm({ slug, basePath }: StorefrontCheckoutFor
           fetchPublicPromotions(slug, oid),
           fetchPublicPoSlots(slug, oid, 14),
         ]);
-        if (promoRes.status === "fulfilled") setPromos(promoRes.value.data);
+        if (promoRes.status === "fulfilled") {
+          setPromos(promoRes.value.data);
+          setPromoLoadError(null);
+        } else {
+          setPromoLoadError("Gagal memuat daftar promo aktif — validasi akhir dilakukan saat kirim pesanan.");
+        }
         if (slotRes.status === "fulfilled") {
           setPoSlots(slotRes.value.data);
           const firstOpen = slotRes.value.data.find(
@@ -142,6 +152,18 @@ export function StorefrontCheckoutForm({ slug, basePath }: StorefrontCheckoutFor
     return code ? promos.find((p) => p.code.toUpperCase() === code) ?? null : null;
   }, [manualPromo, promos]);
 
+  const promoFeedback = useMemo(
+    () =>
+      evaluateCheckoutPromoFeedback({
+        promoInput: manualPromo,
+        matchedPromo,
+        subtotalScale4,
+        items,
+        totalQty,
+      }),
+    [manualPromo, matchedPromo, subtotalScale4, items, totalQty],
+  );
+
   const preview = computeCheckoutPreviewExact({
     subtotal: subtotalScale4,
     deliveryFee: fulfillment === "DELIVERY" && selectedZone ? parseScale4(selectedZone.flat_fee) : 0n,
@@ -155,20 +177,18 @@ export function StorefrontCheckoutForm({ slug, basePath }: StorefrontCheckoutFor
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!activeOutlet || items.length === 0) return;
-    if (!customerName.trim() || !customerPhone.trim()) {
-      setSubmitErr("Lengkapi nama pemesan dan nomor WhatsApp aktif.");
-      return;
-    }
-    if (orderType === "PRE_ORDER" && !pickupDate) {
-      setSubmitErr("Pilih tanggal pengambilan atau pengiriman Pre-Order.");
-      return;
-    }
-    if (fulfillment === "DELIVERY" && (!zoneId || !address.trim())) {
-      setSubmitErr("Pilih zona antar dan tuliskan alamat pengiriman lengkap.");
-      return;
-    }
-    if (!privacyConsent) {
-      setSubmitErr("Centang persetujuan penyimpanan data pesanan untuk melanjutkan.");
+    const validationErr = validateCheckoutSubmission({
+      customerName,
+      customerPhone,
+      orderType,
+      pickupDate,
+      fulfillment,
+      zoneId,
+      address,
+      privacyConsent,
+    });
+    if (validationErr) {
+      setSubmitErr(validationErr);
       return;
     }
 
@@ -409,65 +429,24 @@ export function StorefrontCheckoutForm({ slug, basePath }: StorefrontCheckoutFor
                 ) : null}
               </section>
 
-              <section className="space-y-4 rounded-3xl border border-[var(--store-border)] bg-[var(--store-surface)] p-5 shadow-sm">
-                <h2 className="font-display-store text-lg font-semibold">2. Data Penerima</h2>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <label className="space-y-1 text-xs font-semibold">
-                    <span>Nama Pemesan *</span>
-                    <input
-                      required
-                      maxLength={120}
-                      value={customerName}
-                      onChange={(e) => setCustomerName(e.target.value)}
-                      placeholder="Contoh: Rina Sari"
-                      className="min-h-11 w-full rounded-xl border border-[var(--store-border)] bg-[var(--store-canvas)] px-3 text-sm font-normal"
-                    />
-                  </label>
-                  <label className="space-y-1 text-xs font-semibold">
-                    <span>Nomor WhatsApp *</span>
-                    <input
-                      required
-                      type="tel"
-                      maxLength={24}
-                      value={customerPhone}
-                      onChange={(e) => setCustomerPhone(e.target.value)}
-                      placeholder="0812..."
-                      className="min-h-11 w-full rounded-xl border border-[var(--store-border)] bg-[var(--store-canvas)] px-3 font-mono text-sm font-normal tabular-nums"
-                    />
-                  </label>
-                </div>
-                <label className="block space-y-1 text-xs font-semibold">
-                  <span>Catatan Tambahan (Opsional)</span>
-                  <input
-                    maxLength={250}
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                    placeholder="Contoh: Sertakan kartu ucapan ulang tahun."
-                    className="min-h-11 w-full rounded-xl border border-[var(--store-border)] bg-[var(--store-canvas)] px-3 text-xs font-normal"
-                  />
-                </label>
-
-                <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-[var(--store-border)] bg-[var(--store-canvas)]/70 p-3.5 text-xs leading-relaxed">
-                  <input
-                    type="checkbox"
-                    checked={privacyConsent}
-                    onChange={(e) => setPrivacyConsent(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--store-brand)]"
-                  />
-                  <span className="text-[var(--store-ink-muted)]">
-                    <span className="inline-flex items-center gap-1 font-semibold text-[var(--store-ink)]">
-                      <ShieldCheck className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
-                      Persetujuan Data Pesanan:
-                    </span>{" "}
-                    Saya menyetujui {storefront.business_name} menyimpan nama dan nomor WhatsApp saya hanya untuk memproses dan menginformasikan pesanan ini (tanpa spam promosi).
-                  </span>
-                </label>
-              </section>
+              <CheckoutRecipientSection
+                businessName={storefront.business_name}
+                customerName={customerName}
+                customerPhone={customerPhone}
+                notes={notes}
+                privacyConsent={privacyConsent}
+                onCustomerNameChange={setCustomerName}
+                onCustomerPhoneChange={setCustomerPhone}
+                onNotesChange={setNotes}
+                onPrivacyConsentChange={setPrivacyConsent}
+              />
             </div>
 
             <CheckoutSummarySidebar
               items={items}
               promoInput={manualPromo}
+              promoFeedback={promoFeedback}
+              promoLoadError={promoLoadError}
               preview={preview}
               submitting={submitting}
               submitErr={submitErr}

@@ -85,7 +85,13 @@ export function computeCheckoutPreviewExact(input: {
   subtotal: bigint;
   deliveryFee: bigint;
   totalQty: number;
-  promo: { promo_type: "PERCENT" | "FIXED_AMOUNT" | "BUNDLE"; discount_value: string; min_order_amount: string } | null;
+  promo: {
+    promo_type: "PERCENT" | "FIXED_AMOUNT" | "BUNDLE";
+    discount_value: string;
+    min_order_amount: string;
+    max_discount_amount?: string | null;
+    bundle_min_qty?: number;
+  } | null;
   taxEnabled: boolean;
   taxRatePct: string;
   serviceChargePct: string;
@@ -100,9 +106,13 @@ export function computeCheckoutPreviewExact(input: {
       if (input.promo.promo_type === "PERCENT") {
         const capped = val > 100n * SCALE ? 100n * SCALE : val;
         discount = mulScale4Percent(sub, capped);
+        if (input.promo.max_discount_amount) {
+          const capAmt = parseScale4(input.promo.max_discount_amount);
+          if (capAmt > ZERO && discount > capAmt) discount = capAmt;
+        }
       } else if (input.promo.promo_type === "FIXED_AMOUNT") {
         discount = val < sub ? val : sub;
-      } else if (input.promo.promo_type === "BUNDLE" && input.totalQty >= 2) {
+      } else if (input.promo.promo_type === "BUNDLE" && input.totalQty >= Math.max(2, input.promo.bundle_min_qty ?? 2)) {
         discount = val < sub ? val : sub;
       }
     }

@@ -42,18 +42,35 @@ export function PromoBentoStrip({
               }`}
             >
               <div className="flex items-start justify-between gap-2">
-                <div>
+                <div className="min-w-0">
                   <p className="font-display-store text-lg font-semibold leading-tight text-[var(--store-ink)]">
                     {headline}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-[var(--store-ink-muted)]">
+                  {p.title ? (
+                    <p className="mt-0.5 truncate text-xs font-semibold text-[var(--store-ink)]">{p.title}</p>
+                  ) : null}
+                  {p.description ? (
+                    <p className="mt-0.5 line-clamp-2 text-[11px] text-[var(--store-ink-muted)]">{p.description}</p>
+                  ) : null}
+                  <p className="mt-1 text-[11px] text-[var(--store-ink-muted)]">
                     Min. belanja {formatIdr(p.min_order_amount)}
+                    {p.promo_type === "PERCENT" && p.max_discount_amount
+                      ? ` · Maks. ${formatIdr(p.max_discount_amount)}`
+                      : ""}
                     {p.remaining_quota !== null && p.remaining_quota !== undefined
                       ? ` · Sisa ${p.remaining_quota}`
                       : ""}
                   </p>
+                  {p.promo_type === "BUNDLE" && (p.bundle_items?.length ?? 0) > 0 ? (
+                    <p className="mt-0.5 text-[10px] font-medium text-[var(--store-brand)]">
+                      Paket: {p.bundle_items!.map((bi) => `${Number(bi.required_qty)}× ${bi.product_name}`).join(" + ")}
+                    </p>
+                  ) : null}
+                  <p className="mt-0.5 font-mono text-[10px] text-[var(--store-ink-muted)]">
+                    Berlaku s/d {new Date(p.valid_until).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" })}
+                  </p>
                 </div>
-                <span className="rounded-lg bg-[var(--store-surface-soft)] px-2 py-1 font-mono text-[11px] font-bold text-[var(--store-ink)]">
+                <span className="shrink-0 rounded-lg bg-[var(--store-surface-soft)] px-2 py-1 font-mono text-[11px] font-bold text-[var(--store-ink)]">
                   {p.code}
                 </span>
               </div>

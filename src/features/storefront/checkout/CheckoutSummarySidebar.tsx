@@ -12,6 +12,8 @@ import type { CartItem } from "@/stores/cart-store";
 interface CheckoutSummarySidebarProps {
   items: CartItem[];
   promoInput: string;
+  promoFeedback?: { valid: boolean; message: string } | null;
+  promoLoadError?: string | null;
   preview: ExactCheckoutPreview;
   submitting: boolean;
   submitErr: string | null;
@@ -21,6 +23,8 @@ interface CheckoutSummarySidebarProps {
 export function CheckoutSummarySidebar({
   items,
   promoInput,
+  promoFeedback,
+  promoLoadError,
   preview,
   submitting,
   submitErr,
@@ -53,13 +57,28 @@ export function CheckoutSummarySidebar({
         })}
       </div>
 
-      <div className="flex gap-2 border-t border-[var(--store-border)] pt-3">
-        <input
-          value={promoInput}
-          onChange={(e) => onPromoChange(e.target.value.toUpperCase())}
-          placeholder="Kode voucher"
-          className="min-h-10 flex-1 rounded-xl border border-[var(--store-border)] bg-[var(--store-canvas)] px-3 font-mono text-xs uppercase"
-        />
+      <div className="space-y-1.5 border-t border-[var(--store-border)] pt-3">
+        <div className="flex gap-2">
+          <input
+            value={promoInput}
+            onChange={(e) => onPromoChange(e.target.value.toUpperCase())}
+            placeholder="Kode voucher"
+            className="min-h-10 flex-1 rounded-xl border border-[var(--store-border)] bg-[var(--store-canvas)] px-3 font-mono text-xs uppercase"
+          />
+        </div>
+        {promoLoadError ? (
+          <p className="text-[11px] text-amber-700 dark:text-amber-300">{promoLoadError}</p>
+        ) : promoFeedback ? (
+          <p
+            className={`text-[11px] font-medium ${
+              promoFeedback.valid
+                ? "text-emerald-700 dark:text-emerald-300"
+                : "text-rose-700 dark:text-rose-300"
+            }`}
+          >
+            {promoFeedback.message}
+          </p>
+        ) : null}
       </div>
 
       <dl className="space-y-1.5 border-t border-[var(--store-border)] pt-3 text-xs">
