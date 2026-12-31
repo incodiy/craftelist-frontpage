@@ -2300,6 +2300,40 @@ export interface paths {
         patch: operations["updateInventoryItem"];
         trace?: never;
     };
+    "/products/check-availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cek ulang ketersediaan stok, kompatibilitas mode (WALK_IN/PRE_ORDER), harga, min_stock_alert, dan tautan R&D */
+        post: operations["checkVariantsAvailability"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/customers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Daftar referensi pelanggan tenant (bebas kolom NPWP terenkripsi) untuk pencarian kasir POS */
+        get: operations["listTenantCustomers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/products": {
         parameters: {
             query?: never;
@@ -3188,6 +3222,160 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/po-quotas/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generator massal kuota harian PO (maksimal 90 hari, opsi lewati hari libur) */
+        post: operations["bulkUpsertPoQuotas"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/po-quotas/{quota_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Reset override kuota PO tanggal tanpa pesanan aktif kembali ke default outlet */
+        delete: operations["deletePoQuota"];
+        options?: never;
+        head?: never;
+        /** Perbarui batas kuota, status tutup hari libur (is_closed), atau mode unlimited jadwal PO */
+        patch: operations["updatePoQuota"];
+        trace?: never;
+    };
+    "/po-quotas/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Kalender kapasitas PO efektif (gabungan override DB, default outlet, tutup rutin, libur nasional, dan deteksi drift) */
+        get: operations["getPoQuotaCalendar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/po-quotas/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Daftar pesanan PO aktual yang menggunakan slot kuota pada tanggal dan outlet tertentu */
+        get: operations["listPoQuotaOrders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/po-quotas/reconcile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rekonsiliasi counter quota_reserved dan quota_confirmed terhadap pesanan PO riil */
+        post: operations["reconcilePoQuotas"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/po-quotas/holidays/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Status ketersediaan kalender libur nasional & tenant untuk tahun tertentu */
+        get: operations["getHolidaysYearStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/po-quotas/holidays/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sinkronisasi libur nasional tahun berjalan dari HOLIDAY_FEED_URL (.env) */
+        post: operations["syncHolidaysFromEnvFeed"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/po-quotas/holidays/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Impor massal jadwal libur khusus tenant ke public_holidays secara idempoten */
+        post: operations["importTenantHolidays"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ringkasan KPI pesanan server-authoritative lintas seluruh data terfilter */
+        get: operations["getOrdersSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/orders": {
         parameters: {
             query?: never;
@@ -4033,6 +4221,254 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/masters/substitution-groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Daftar grup substitusi bahan dinamis */
+        get: operations["listSubstitutionGroups"];
+        put?: never;
+        /** Tambah grup substitusi bahan */
+        post: operations["createSubstitutionGroup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/masters/substitution-groups/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Detail grup substitusi */
+        get: operations["getSubstitutionGroup"];
+        put?: never;
+        post?: never;
+        /** Hapus grup substitusi (409 bila masih dipakai) */
+        delete: operations["deleteSubstitutionGroup"];
+        options?: never;
+        head?: never;
+        /** Perbarui grup substitusi (sinkron dua kolom teks deprecated) */
+        patch: operations["updateSubstitutionGroup"];
+        trace?: never;
+    };
+    "/supplier-item-prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Daftar penawaran harga supplier (OWNER only) */
+        get: operations["listSupplierItemPrices"];
+        put?: never;
+        /** Tambah penawaran harga supplier (OWNER only) */
+        post: operations["createSupplierItemPrice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/supplier-item-prices/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Detail penawaran supplier */
+        get: operations["getSupplierItemPrice"];
+        put?: never;
+        post?: never;
+        /** Hapus penawaran supplier */
+        delete: operations["deleteSupplierItemPrice"];
+        options?: never;
+        head?: never;
+        /** Perbarui penawaran supplier */
+        patch: operations["updateSupplierItemPrice"];
+        trace?: never;
+    };
+    "/inventory-items/{id}/price-intelligence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Intelijen harga 3-lapis (OWNER only) */
+        get: operations["getItemPriceIntelligence"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/product-plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Daftar rencana produk R&D (OWNER only) */
+        get: operations["listProductPlans"];
+        put?: never;
+        /** Buat rencana produk R&D baru (OWNER only) */
+        post: operations["createProductPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/product-plans/code-suggestion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rekomendasi kode unik RND-<INISIAL>-NN dan cek ketersediaan DB (OWNER only) */
+        get: operations["suggestProductPlanCode"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/product-plans/simulate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Simulasi kelayakan Active/Best/Worst stateless (OWNER only) */
+        post: operations["simulateProductPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/product-plans/from-recipe/{recipe_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Kloning resep jadi ke draft rencana R&D (422 untuk SUB_RECIPE) */
+        post: operations["createProductPlanFromRecipe"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/product-plans/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Detail rencana produk dan skenario */
+        get: operations["getProductPlan"];
+        put?: never;
+        post?: never;
+        /** Hapus rencana produk draft */
+        delete: operations["deleteProductPlan"];
+        options?: never;
+        head?: never;
+        /** Perbarui header rencana produk */
+        patch: operations["updateProductPlan"];
+        trace?: never;
+    };
+    "/product-plans/{id}/scenarios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tambah skenario baru pada rencana */
+        post: operations["createPlanScenario"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/product-plans/{id}/scenarios/{sid}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Hapus skenario (minimal 1 tersisa) */
+        delete: operations["deletePlanScenario"];
+        options?: never;
+        head?: never;
+        /** Perbarui skenario & baris bahan */
+        patch: operations["updatePlanScenario"];
+        trace?: never;
+    };
+    "/product-plans/{id}/scenarios/{sid}/clone": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Kloning skenario beserta seluruh baris bahannya */
+        post: operations["clonePlanScenario"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/product-plans/{id}/promote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Peluncuran atomik ke katalog aktif (NEW_PRODUCT / ADD_VARIANT) */
+        post: operations["promoteProductPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -4407,6 +4843,7 @@ export interface components {
             tax_enabled: boolean;
             tax_rate_pct: components["schemas"]["DecimalString"];
             service_charge_pct: components["schemas"]["DecimalString"];
+            default_benchmark_margin_pct?: components["schemas"]["DecimalString"];
             /** @enum {string} */
             status: "TRIAL" | "ACTIVE" | "GRACE_PERIOD" | "SUSPENDED";
             white_label_enabled: boolean;
@@ -4524,7 +4961,11 @@ export interface components {
             /** Format: uuid */
             production_source_warehouse_id?: string | null;
             strict_po_material_check?: boolean;
+            auto_complete_walk_in_ready?: boolean;
             daily_po_quota?: number;
+            po_quota_unlimited?: boolean;
+            closed_weekdays?: number[];
+            auto_close_national_holidays?: boolean;
             po_cutoff_time?: string | null;
             po_reservation_ttl_minutes?: number;
         };
@@ -4546,7 +4987,11 @@ export interface components {
             production_source_warehouse_id?: string | null;
             clear_warehouse?: boolean;
             strict_po_material_check?: boolean;
+            auto_complete_walk_in_ready?: boolean;
             daily_po_quota?: number;
+            po_quota_unlimited?: boolean;
+            closed_weekdays?: number[];
+            auto_close_national_holidays?: boolean;
             po_cutoff_time?: string | null;
             clear_cutoff_time?: boolean;
             po_reservation_ttl_minutes?: number;
@@ -4555,7 +5000,11 @@ export interface components {
             is_open?: boolean;
             directory_opt_in?: boolean;
             strict_po_material_check?: boolean;
+            auto_complete_walk_in_ready?: boolean;
             daily_po_quota?: number;
+            po_quota_unlimited?: boolean;
+            closed_weekdays?: number[];
+            auto_close_national_holidays?: boolean;
             po_cutoff_time?: string | null;
             clear_cutoff_time?: boolean;
             po_reservation_ttl_minutes?: number;
@@ -4582,7 +5031,11 @@ export interface components {
             production_source_warehouse_id?: string | null;
             production_source_warehouse_name?: string | null;
             strict_po_material_check: boolean;
+            auto_complete_walk_in_ready: boolean;
             daily_po_quota: number;
+            po_quota_unlimited?: boolean;
+            closed_weekdays?: number[];
+            auto_close_national_holidays?: boolean;
             po_cutoff_time?: string | null;
             po_reservation_ttl_minutes: number;
             qr_token: string;
@@ -4994,6 +5447,13 @@ export interface components {
             image_url?: string | null;
             base_unit_code?: string;
             base_unit_name?: string;
+            /** Format: uuid */
+            substitution_group_id?: string | null;
+            substitution_group_code?: string | null;
+            grams_per_base_unit?: string | null;
+            /** Format: uuid */
+            preferred_supplier_id?: string | null;
+            preferred_supplier_name?: string | null;
         };
         InventoryItemEnvelope: {
             /** @constant */
@@ -6228,6 +6688,38 @@ export interface components {
             /** Format: date */
             target_date: string;
             quota_limit: number;
+            is_closed?: boolean;
+            is_unlimited?: boolean;
+        };
+        UpdatePoQuotaRequest: {
+            quota_limit?: number;
+            is_closed?: boolean;
+            is_unlimited?: boolean;
+        };
+        BulkUpsertPoQuotaRequest: {
+            /** Format: uuid */
+            outlet_id: string;
+            /** Format: date */
+            date_from: string;
+            /** Format: date */
+            date_to: string;
+            quota_limit: number;
+            is_unlimited?: boolean;
+            skip_weekdays?: number[];
+            /** @enum {string} */
+            skip_mode?: "CLOSE_AS_HOLIDAY" | "SKIP_WITHOUT_ROW";
+            overwrite_existing?: boolean;
+        };
+        BulkPoQuotaResultDto: {
+            affected_count: number;
+            closed_count: number;
+            skipped_count: number;
+        };
+        BulkPoQuotaResultEnvelope: {
+            /** @constant */
+            success: true;
+            message: string;
+            data: components["schemas"]["BulkPoQuotaResultDto"];
         };
         PoQuotaDto: components["schemas"]["UpsertPoQuotaRequest"] & {
             /** Format: uuid */
@@ -6235,6 +6727,143 @@ export interface components {
             quota_reserved: number;
             quota_confirmed: number;
             quota_available: number;
+            is_closed: boolean;
+            is_unlimited: boolean;
+        };
+        PoQuotaCalendarDayDto: {
+            /** Format: uuid */
+            quota_id?: string | null;
+            /** Format: date */
+            date: string;
+            weekday: number;
+            /** @enum {string} */
+            status: "AVAILABLE" | "FULL" | "CLOSED" | "UNLIMITED" | "CUTOFF_PASSED";
+            is_override: boolean;
+            is_closed: boolean;
+            is_unlimited: boolean;
+            is_recurring_closed: boolean;
+            closed_by_holiday: boolean;
+            holiday_name?: string | null;
+            holiday_is_national?: boolean | null;
+            quota_limit: number;
+            quota_reserved: number;
+            quota_confirmed: number;
+            quota_available: number;
+            actual_reserved: number;
+            actual_confirmed: number;
+            has_drift: boolean;
+        };
+        PoQuotaCalendarSummaryDto: {
+            total_days: number;
+            open_days: number;
+            closed_days: number;
+            full_days: number;
+            unlimited_days: number;
+            total_capacity: number;
+            total_used: number;
+            total_available: number;
+            drift_days: number;
+            total_drift_slots: number;
+        };
+        PoQuotaCalendarDto: {
+            /** Format: uuid */
+            outlet_id: string;
+            outlet_name: string;
+            /** Format: date */
+            today_iso: string;
+            daily_po_quota: number;
+            po_quota_unlimited: boolean;
+            closed_weekdays: number[];
+            auto_close_national_holidays: boolean;
+            po_cutoff_time?: string | null;
+            po_reservation_ttl_minutes: number;
+            summary: components["schemas"]["PoQuotaCalendarSummaryDto"];
+            days: components["schemas"]["PoQuotaCalendarDayDto"][];
+        };
+        PoQuotaCalendarEnvelope: {
+            /** @constant */
+            success: true;
+            message: string;
+            data: components["schemas"]["PoQuotaCalendarDto"];
+        };
+        PoQuotaOrderRefDto: {
+            /** Format: uuid */
+            id: string;
+            order_no: string;
+            queue_label?: string | null;
+            status: string;
+            customer_name?: string | null;
+            fulfillment_type: string;
+            quota_weight: number;
+            /** @enum {string} */
+            counts_as: "RESERVED" | "CONFIRMED" | "RELEASED";
+            /** Format: date-time */
+            reservation_expires_at?: string | null;
+        };
+        PoQuotaOrderListEnvelope: {
+            /** @constant */
+            success: true;
+            message: string;
+            data: components["schemas"]["PoQuotaOrderRefDto"][];
+        };
+        ReconcilePoQuotaRequest: {
+            /** Format: uuid */
+            outlet_id?: string | null;
+        };
+        ReconcilePoQuotaResultDto: {
+            reconciled_count: number;
+            total_delta_reserved: number;
+            total_delta_confirmed: number;
+        };
+        ReconcilePoQuotaEnvelope: {
+            /** @constant */
+            success: true;
+            message: string;
+            data: components["schemas"]["ReconcilePoQuotaResultDto"];
+        };
+        HolidayEntryInput: {
+            /** Format: date */
+            holiday_date: string;
+            name: string;
+            is_national?: boolean;
+        };
+        HolidayItemDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            holiday_date: string;
+            name: string;
+            is_national: boolean;
+            is_tenant_custom: boolean;
+        };
+        HolidayYearStatusDto: {
+            year: number;
+            total_holidays: number;
+            national_count: number;
+            tenant_count: number;
+            feed_configured: boolean;
+            holidays: components["schemas"]["HolidayItemDto"][];
+        };
+        HolidayYearStatusEnvelope: {
+            /** @constant */
+            success: true;
+            message: string;
+            data: components["schemas"]["HolidayYearStatusDto"];
+        };
+        ImportHolidaysRequest: {
+            entries: components["schemas"]["HolidayEntryInput"][];
+        };
+        HolidaySyncResultDto: {
+            year: number;
+            fetched_or_received: number;
+            inserted_count: number;
+            skipped_count: number;
+        };
+        HolidaySyncResultEnvelope: {
+            /** @constant */
+            success: true;
+            message: string;
+            data: components["schemas"]["HolidaySyncResultDto"];
         };
         PoQuotaEnvelope: {
             /** @constant */
@@ -6314,12 +6943,47 @@ export interface components {
             privacy_consent_accepted?: boolean | null;
             items: components["schemas"]["OrderItemInput"][];
         };
+        OrderProductionBatchDto: {
+            /** Format: uuid */
+            batch_id: string;
+            batch_code: string;
+            status: string;
+            allocated_qty: components["schemas"]["DecimalString"];
+        };
+        OrderSummaryDto: {
+            total: number;
+            po_count: number;
+            walk_in_count: number;
+            awaiting_count: number;
+            pending_payment_count: number;
+            awaiting_verification_count: number;
+            confirmed_count: number;
+            in_prod_count: number;
+            ready_count: number;
+            completed_count: number;
+            terminal_count: number;
+            voided_count: number;
+            refunded_count: number;
+            expired_count: number;
+            outstanding_count: number;
+            gross_total: components["schemas"]["DecimalString"];
+            paid_total: components["schemas"]["DecimalString"];
+            outstanding_total: components["schemas"]["DecimalString"];
+            total_direct_cogs?: components["schemas"]["DecimalString"];
+        };
+        OrderSummaryEnvelope: {
+            /** @constant */
+            success: true;
+            message: string;
+            data: components["schemas"]["OrderSummaryDto"];
+        };
         OrderDto: {
             /** Format: uuid */
             id: string;
             order_no: string;
             /** Format: uuid */
             outlet_id: string;
+            outlet_name?: string | null;
             /** Format: uuid */
             cashier_shift_id?: string | null;
             /** @enum {string} */
@@ -6355,6 +7019,7 @@ export interface components {
             estimated_ready_at?: string | null;
             customer_name?: string | null;
             customer_phone?: string | null;
+            customer_email?: string | null;
             delivery_address?: string | null;
             /** Format: uuid */
             courier_id?: string | null;
@@ -6368,6 +7033,10 @@ export interface components {
             delivery_status: "NOT_REQUIRED" | "PENDING_DISPATCH" | "OUT_FOR_DELIVERY" | "DELIVERED";
             /** @enum {string|null} */
             void_reason_kind?: "INPUT_ERROR_UNHANDLED" | "DAMAGED_FOOD_RETURN" | "CUSTOMER_CANCEL_PO" | null;
+            /** Format: date-time */
+            voided_at?: string | null;
+            /** Format: date-time */
+            refunded_at?: string | null;
             offline_stock_conflict: boolean;
             notes?: string | null;
             /** Format: date-time */
@@ -6376,6 +7045,7 @@ export interface components {
             created_at: string;
             items?: components["schemas"]["OrderItemDto"][];
             payments?: components["schemas"]["OrderPaymentDto"][];
+            production_batches?: components["schemas"]["OrderProductionBatchDto"][];
         };
         OrderEnvelope: {
             /** @constant */
@@ -6398,10 +7068,18 @@ export interface components {
             amount: components["schemas"]["DecimalString"];
             /** Format: uuid */
             proof_asset_id?: string;
+            /** Format: uuid */
+            cashier_shift_id?: string | null;
+            counter_confirmed?: boolean;
+            complete_if_paid?: boolean;
         };
         OrderPaymentDto: components["schemas"]["AddOrderPaymentRequest"] & {
             /** Format: uuid */
             id: string;
+            /** Format: uuid */
+            cashier_shift_id?: string | null;
+            /** Format: uuid */
+            confirmed_by_user_id?: string | null;
             /** @enum {string} */
             verification_status: "AUTO_VERIFIED" | "PENDING_MANUAL" | "VERIFIED" | "REJECTED";
             /** Format: date-time */
@@ -6421,6 +7099,7 @@ export interface components {
         TransitionOrderStatusRequest: {
             /** @enum {string} */
             target_status: "CONFIRMED" | "IN_PRODUCTION" | "READY" | "COMPLETED";
+            mark_delivered?: boolean;
         };
         VoidOrRefundOrderRequest: {
             /** @enum {string} */
@@ -6428,7 +7107,48 @@ export interface components {
             /** @enum {string} */
             void_reason_kind: "INPUT_ERROR_UNHANDLED" | "DAMAGED_FOOD_RETURN" | "CUSTOMER_CANCEL_PO";
             refund_amount?: components["schemas"]["DecimalString"];
+            /** Format: uuid */
+            refund_payment_method_id?: string | null;
             reason: string;
+        };
+        CheckAvailabilityRequest: {
+            /** Format: uuid */
+            outlet_id: string;
+            /** @enum {string} */
+            order_type: "WALK_IN" | "PRE_ORDER";
+            variant_ids: string[];
+        };
+        VariantAvailabilityDto: {
+            /** Format: uuid */
+            variant_id: string;
+            /** Format: uuid */
+            product_id: string;
+            /** Format: uuid */
+            linked_inventory_item_id: string;
+            product_name: string;
+            variant_name: string;
+            sku_code: string;
+            product_fulfillment_mode: string;
+            is_ready_stock_enabled: boolean;
+            is_preorder_enabled: boolean;
+            is_active: boolean;
+            product_available: boolean;
+            mode_compatible: boolean;
+            selling_price: components["schemas"]["DecimalString"];
+            available_qty: components["schemas"]["DecimalString"];
+            has_expiring_soon: boolean;
+            min_stock_alert?: components["schemas"]["DecimalString"];
+            /** Format: uuid */
+            source_plan_id?: string | null;
+        };
+        TenantCustomerRefDto: {
+            /** Format: uuid */
+            id: string;
+            display_name: string;
+            phone?: string | null;
+            email?: string | null;
+            total_orders_count: number;
+            is_b2b: boolean;
         };
         UpdateOrderDeliveryRequest: {
             /** Format: uuid */
@@ -6495,6 +7215,7 @@ export interface components {
                 direct_cogs_actual: components["schemas"]["DecimalString"];
                 gross_profit: components["schemas"]["DecimalString"];
                 business_operational_expense: components["schemas"]["DecimalString"];
+                payroll_expense: components["schemas"]["DecimalString"];
                 waste_spoilage_expense: components["schemas"]["DecimalString"];
                 dp_forfeit_other_income: components["schemas"]["DecimalString"];
                 net_business_profit: components["schemas"]["DecimalString"];
@@ -6970,8 +7691,10 @@ export interface components {
             date: string;
             quota_limit: number;
             quota_remaining: number;
+            is_unlimited: boolean;
+            holiday_name?: string | null;
             /** @enum {string} */
-            status: "AVAILABLE" | "FULL" | "CUTOFF_PASSED";
+            status: "AVAILABLE" | "FULL" | "CLOSED" | "UNLIMITED" | "CUTOFF_PASSED";
             cutoff_time?: string | null;
         };
         PoSlotDayListEnvelope: {
@@ -7090,6 +7813,7 @@ export interface components {
             /** Format: uuid */
             outlet_id: string;
             outlet_name: string;
+            timezone: string;
             /** Format: date */
             queue_date: string;
             preparing: components["schemas"]["PublicQueueItemDto"][];
@@ -7369,6 +8093,8 @@ export interface components {
         NotificationLogDto: {
             /** Format: uuid */
             id: string;
+            /** Format: uuid */
+            order_id?: string | null;
             /** @enum {string} */
             channel: "FCM_PUSH" | "EMAIL" | "WHATSAPP";
             event_type: string;
@@ -7395,6 +8121,7 @@ export interface components {
             /** @enum {string} */
             event_type: "DIGITAL_RECEIPT" | "PO_CONFIRMED" | "PO_IN_PRODUCTION" | "PO_READY" | "PO_BALANCE_REMINDER";
             recipient?: string | null;
+            force_resend?: boolean;
         };
         OrderNotificationResultDto: {
             /** Format: uuid */
@@ -8771,6 +9498,74 @@ export interface components {
             /** Format: date */
             effective_to?: string | null;
             clear_effective_to?: boolean;
+        };
+        SubstitutionGroupDto: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            description?: string | null;
+            is_active: boolean;
+            usage_count: number;
+        };
+        SupplierItemPriceDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            supplier_id: string;
+            supplier_code: string;
+            supplier_name: string;
+            /** Format: uuid */
+            inventory_item_id: string;
+            item_sku_code: string;
+            item_name: string;
+            base_unit_code: string;
+            pack_size_base_qty: string;
+            pack_price: string;
+            unit_price_base: string;
+            lead_time_days?: number | null;
+            moq_pack_qty?: string | null;
+            is_active: boolean;
+            is_expired: boolean;
+            /** Format: date */
+            quoted_at: string;
+            /** Format: date */
+            expires_at?: string | null;
+            notes?: string | null;
+        };
+        ProductPlanSummaryDto: {
+            /** Format: uuid */
+            id: string;
+            code?: string | null;
+            name: string;
+            /** Format: uuid */
+            category_id: string;
+            category_name: string;
+            /** Format: uuid */
+            output_unit_id: string;
+            output_unit_code: string;
+            /** @enum {string} */
+            status: "DRAFT" | "READY_FOR_LAUNCH" | "LAUNCHED" | "ARCHIVED";
+            estimated_prep_minutes: number;
+            scenario_count: number;
+            /** Format: uuid */
+            launched_product_id?: string | null;
+            /** Format: uuid */
+            launched_variant_id?: string | null;
+            /** Format: uuid */
+            launched_recipe_id?: string | null;
+            /** Format: uuid */
+            launched_scenario_id?: string | null;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        CodeSuggestionDto: {
+            suggested_code: string;
+            candidate_code: string;
+            is_available: boolean;
+            /** @enum {string|null} */
+            conflict_source?: "PRODUCT_PLAN" | "INVENTORY_ITEM" | "PRODUCT_VARIANT" | null;
+            conflict_label?: string | null;
         };
     };
     responses: {
@@ -13273,6 +14068,65 @@ export interface operations {
             };
         };
     };
+    checkVariantsAvailability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckAvailabilityRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        success: true;
+                        message: string;
+                        data: components["schemas"]["VariantAvailabilityDto"][];
+                    };
+                };
+            };
+        };
+    };
+    listTenantCustomers: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["PageParam"];
+                per_page?: components["parameters"]["PerPageParam"];
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        success: true;
+                        message: string;
+                        data: components["schemas"]["TenantCustomerRefDto"][];
+                        meta: components["schemas"]["PaginatedMeta"];
+                    };
+                };
+            };
+        };
+    };
     listProducts: {
         parameters: {
             query?: {
@@ -15023,15 +15877,256 @@ export interface operations {
             };
         };
     };
+    bulkUpsertPoQuotas: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkUpsertPoQuotaRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkPoQuotaResultEnvelope"];
+                };
+            };
+        };
+    };
+    deletePoQuota: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quota_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updatePoQuota: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quota_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePoQuotaRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PoQuotaEnvelope"];
+                };
+            };
+        };
+    };
+    getPoQuotaCalendar: {
+        parameters: {
+            query: {
+                outlet_id: string;
+                date_from?: string;
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PoQuotaCalendarEnvelope"];
+                };
+            };
+        };
+    };
+    listPoQuotaOrders: {
+        parameters: {
+            query: {
+                outlet_id: string;
+                target_date: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PoQuotaOrderListEnvelope"];
+                };
+            };
+        };
+    };
+    reconcilePoQuotas: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReconcilePoQuotaRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReconcilePoQuotaEnvelope"];
+                };
+            };
+        };
+    };
+    getHolidaysYearStatus: {
+        parameters: {
+            query?: {
+                year?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HolidayYearStatusEnvelope"];
+                };
+            };
+        };
+    };
+    syncHolidaysFromEnvFeed: {
+        parameters: {
+            query?: {
+                year?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HolidaySyncResultEnvelope"];
+                };
+            };
+        };
+    };
+    importTenantHolidays: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportHolidaysRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HolidaySyncResultEnvelope"];
+                };
+            };
+        };
+    };
+    getOrdersSummary: {
+        parameters: {
+            query?: {
+                q?: string;
+                outlet_id?: string;
+                order_type?: "WALK_IN" | "PRE_ORDER";
+                fulfillment_type?: "PICKUP" | "DELIVERY";
+                date_from?: string;
+                date_to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderSummaryEnvelope"];
+                };
+            };
+        };
+    };
     listOrders: {
         parameters: {
             query?: {
                 page?: components["parameters"]["PageParam"];
                 per_page?: components["parameters"]["PerPageParam"];
+                q?: string;
                 outlet_id?: string;
                 status?: string;
                 order_type?: "WALK_IN" | "PRE_ORDER";
+                fulfillment_type?: "PICKUP" | "DELIVERY";
                 pickup_date?: string;
+                date_from?: string;
+                date_to?: string;
+                has_balance_due?: boolean;
             };
             header?: never;
             path?: never;
@@ -15269,6 +16364,7 @@ export interface operations {
             query?: {
                 page?: components["parameters"]["PageParam"];
                 per_page?: components["parameters"]["PerPageParam"];
+                order_id?: string;
                 channel?: "FCM_PUSH" | "EMAIL" | "WHATSAPP";
                 status?: "QUEUED" | "SENT" | "FAILED";
                 event_type?: string;
@@ -15376,7 +16472,8 @@ export interface operations {
                 preset?: "today" | "7d" | "30d" | "month" | "3m" | "6m" | "9m" | "1y" | "custom";
                 date_from?: string;
                 date_to?: string;
-                channel?: "WEB_POS" | "STOREFRONT_WEB" | "DESKTOP_POS" | "MOBILE_POS";
+                channel?: "WEB_POS" | "STOREFRONT_WEB" | "DESKTOP_POS" | "MOBILE_POS" | "CUSTOMER_APP";
+                refresh?: boolean;
             };
             header?: never;
             path?: never;
@@ -15417,7 +16514,8 @@ export interface operations {
                 preset?: string;
                 date_from?: string;
                 date_to?: string;
-                channel?: string;
+                channel?: "WEB_POS" | "STOREFRONT_WEB" | "DESKTOP_POS" | "MOBILE_POS" | "CUSTOMER_APP";
+                order_type?: "PRE_ORDER" | "WALK_IN";
                 payment_method_id?: string;
                 order_status?: string;
                 entry_kind?: string;
@@ -16570,6 +17668,527 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SignedDownloadUrlEnvelope"];
+                };
+            };
+        };
+    };
+    listSubstitutionGroups: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    createSubstitutionGroup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    getSubstitutionGroup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    deleteSubstitutionGroup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    updateSubstitutionGroup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    listSupplierItemPrices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    createSupplierItemPrice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    getSupplierItemPrice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    deleteSupplierItemPrice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    updateSupplierItemPrice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    getItemPriceIntelligence: {
+        parameters: {
+            query?: {
+                lookback_days?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    listProductPlans: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    createProductPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    suggestProductPlanCode: {
+        parameters: {
+            query?: {
+                name?: string;
+                code?: string;
+                exclude_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    simulateProductPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    createProductPlanFromRecipe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recipe_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    getProductPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    deleteProductPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    updateProductPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    createPlanScenario: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    deletePlanScenario: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                sid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    updatePlanScenario: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                sid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    clonePlanScenario: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                sid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    promoteProductPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
                 };
             };
         };

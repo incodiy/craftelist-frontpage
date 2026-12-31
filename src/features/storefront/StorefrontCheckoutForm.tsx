@@ -91,7 +91,9 @@ export function StorefrontCheckoutForm({ slug, basePath }: StorefrontCheckoutFor
         if (promoRes.status === "fulfilled") setPromos(promoRes.value.data);
         if (slotRes.status === "fulfilled") {
           setPoSlots(slotRes.value.data);
-          const firstOpen = slotRes.value.data.find((d) => d.status === "AVAILABLE");
+          const firstOpen = slotRes.value.data.find(
+            (d) => d.status === "AVAILABLE" || d.status === "UNLIMITED",
+          );
           if (firstOpen) setPickupDate((prev) => prev || firstOpen.date);
         }
       }
@@ -303,7 +305,7 @@ export function StorefrontCheckoutForm({ slug, basePath }: StorefrontCheckoutFor
                     {poSlots.length > 0 ? (
                       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                         {poSlots.slice(0, 9).map((slot) => {
-                          const disabled = slot.status !== "AVAILABLE";
+                          const disabled = slot.status !== "AVAILABLE" && slot.status !== "UNLIMITED";
                           const selected = pickupDate === slot.date;
                           const label = new Date(`${slot.date}T00:00:00`).toLocaleDateString("id-ID", {
                             weekday: "short",
@@ -324,11 +326,17 @@ export function StorefrontCheckoutForm({ slug, basePath }: StorefrontCheckoutFor
                             >
                               <p className="font-semibold text-[var(--store-ink)]">{label}</p>
                               <p className="mt-0.5 font-mono text-[10px] tabular-nums text-[var(--store-ink-muted)]">
-                                {slot.status === "AVAILABLE"
-                                  ? `Sisa ${slot.quota_remaining} slot`
-                                  : slot.status === "CUTOFF_PASSED"
-                                    ? "Batas lewat"
-                                    : "Penuh"}
+                                {slot.status === "UNLIMITED"
+                                  ? "Tersedia (∞)"
+                                  : slot.status === "AVAILABLE"
+                                    ? `Sisa ${slot.quota_remaining} slot`
+                                    : slot.status === "CLOSED"
+                                      ? slot.holiday_name
+                                        ? `Libur: ${slot.holiday_name}`
+                                        : "Tutup (Libur)"
+                                      : slot.status === "CUTOFF_PASSED"
+                                        ? "Batas lewat"
+                                        : "Penuh"}
                               </p>
                             </button>
                           );

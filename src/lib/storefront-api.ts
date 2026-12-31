@@ -117,7 +117,9 @@ export interface PoSlotDay {
   date: string;
   quota_limit: number;
   quota_remaining: number;
-  status: "AVAILABLE" | "FULL" | "CUTOFF_PASSED";
+  is_unlimited?: boolean;
+  holiday_name?: string | null;
+  status: "AVAILABLE" | "FULL" | "CLOSED" | "UNLIMITED" | "CUTOFF_PASSED";
 }
 
 export interface DirectoryOutlet {
